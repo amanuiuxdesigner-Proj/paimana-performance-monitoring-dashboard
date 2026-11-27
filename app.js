@@ -1,0 +1,682 @@
+/* PAIMANA – Performance Monitoring redesign (vanilla JS, no build step) */
+(function () {
+  "use strict";
+
+  const DATA = window.PAIMANA_DATA;
+  const main = document.getElementById("main");
+
+  /* ------------------------------------------------------------------ icons */
+  const P = {
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    chevR: '<path d="m9 18 6-6-6-6"/>',
+    chevL: '<path d="m15 18-6-6 6-6"/>',
+    arrowR: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+    train: '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+    plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    ship: '<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',
+    radio: '<path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
+    rupee: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.67 0 6.67-10 0-10"/>',
+    wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+    calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+    external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    up: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+    down: '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>',
+    flat: '<path d="M5 12h14"/>',
+    file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+    building: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+    anchor: '<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',
+    waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+    chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    note: '<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z"/>',
+  };
+  const icon = (name, cls) => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || P.chart}</svg>`;
+
+  /* ------------------------------------------------------------- metadata */
+  const SECTOR_META = {
+    "road-transport-highways": { icon: "truck", short: "Roads & Highways" },
+    railways: { icon: "train", short: "Railways" },
+    "civil-aviation": { icon: "plane", short: "Civil Aviation" },
+    "ports-shipping-waterways": { icon: "ship", short: "Ports & Shipping" },
+    power: { icon: "zap", short: "Power" },
+    telecommunications: { icon: "radio", short: "Telecom" },
+  };
+  const CAT_ICONS = { airport: "building", airline: "plane", ports: "anchor", shipping: "ship", "inland-water-transport": "waves" };
+
+  const DIMS = [
+    { key: "access", match: /access/i, label: "Access", icon: "users", c: "--d-access", desc: "Reach and availability of infrastructure — capacity, network length and coverage." },
+    { key: "util", match: /utili/i, label: "Utilization", icon: "activity", c: "--d-util", desc: "How intensively infrastructure is used — traffic, generation and load factors." },
+    { key: "quality", match: /quality/i, label: "Quality", icon: "award", c: "--d-quality", desc: "Reliability, safety and service standards experienced by users." },
+    { key: "fiscal", match: /fiscal|revenue/i, label: "Fiscal Cost & Revenue", icon: "rupee", c: "--d-fiscal", desc: "Investment, expenditure and revenue generated by the sector." },
+    { key: "afford", match: /afford/i, label: "Affordability", icon: "wallet", c: "--d-afford", desc: "Cost of infrastructure services to the people who use them." },
+    { key: "other", match: /.*/, label: "Others", icon: "layers", c: "--d-other", desc: "Supporting statistics." },
+  ];
+  const dimOf = (name) => DIMS.find((d) => d.match.test(name)) || DIMS[DIMS.length - 1];
+  const dimStyle = (d) => `--dc:var(${d.c});--dbg:var(${d.c}-bg)`;
+
+  /* ------------------------------------------------------------- helpers */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s || "").replace(/\s+/g, " ").trim();
+  const isEmpty = (s) => !norm(s) || /^[-–—]+$/.test(norm(s));
+
+  // Indicators where a fall is an improvement
+  const LOWER_BETTER = /loss|accident|casualt|interruption|idle time|waiting|detention|turn-?round|turnaround|deficit|injur|killed/i;
+  const NEUTRAL = /expendit|price|outlay|employ|staff|capital employed/i;
+
+  function polarity(kpiName) {
+    if (/per engine failure/i.test(kpiName)) return 1;
+    if (LOWER_BETTER.test(kpiName)) return -1;
+    if (NEUTRAL.test(kpiName)) return 0;
+    return 1;
+  }
+
+  /** Parse "12.1 % YoY" / "0.6% / 5.8% YoY" / "- 0.3%" into trend parts. */
+  function parseChange(raw, kpiName) {
+    const s = norm(raw);
+    if (isEmpty(s)) return [];
+    const hasYoY = /yoy/i.test(s);
+    const pol = polarity(kpiName);
+    return s.split(/\s*\/\s*/).map((part) => {
+      const m = part.replace(/yoy/i, "").trim().match(/^([+\-–])?\s*([\d.,]+)\s*(%?)\s*(.*)$/);
+      if (!m) return { kind: "text", text: part };
+      const n = parseFloat(m[2].replace(/,/g, ""));
+      const neg = m[1] === "-" || m[1] === "–";
+      const dir = n === 0 ? 0 : neg ? -1 : 1;
+      const tail = m[4] ? " " + m[4] : "";
+      const text = `${dir < 0 ? "−" : dir > 0 ? "+" : ""}${m[2]}${m[3]}${tail}${hasYoY ? " YoY" : ""}`;
+      const good = dir === 0 || pol === 0 ? 0 : dir * pol;
+      return { kind: "num", dir, good, text };
+    });
+  }
+
+  function trendHTML(t, sr) {
+    if (!t) return "";
+    if (t.kind === "text") return `<span class="trend trend--text">${esc(t.text)}</span>`;
+    const cls = t.good > 0 ? "good" : t.good < 0 ? "bad" : "flat";
+    const ic = t.dir > 0 ? "up" : t.dir < 0 ? "down" : "flat";
+    const word = t.dir > 0 ? "Increase" : t.dir < 0 ? "Decrease" : "No change";
+    return `<span class="trend trend--${cls}">${icon(ic)}<span class="sr-only">${word}${sr ? ", " + sr : ""}: </span>${esc(t.text)}</span>`;
+  }
+
+  /** Parse value into single / multi / raw */
+  function parseValue(k) {
+    const v = norm(k.value);
+    const changes = parseChange(k.change, k.name);
+    if (isEmpty(v)) return { mode: "empty", changes };
+    const PART = /^(\d[\d,.:]*%?)\s*(?:\(([^()]*)\))?$/;
+    const pieces = v.split(/\s*\/\s*/);
+    const parsed = pieces.map((p) => p.match(PART));
+    if (parsed.every(Boolean)) {
+      let labels = parsed.map((m) => (m[2] ? norm(m[2]) : ""));
+      if (pieces.length > 1 && labels.some((l) => !l)) {
+        const nameParts = k.name.replace(/\([^)]*\)\s*$/, "").split(/\s*\/\s*/);
+        labels = labels.map((l, i) => l || (nameParts.length === pieces.length ? nameParts[i].trim() : `Value ${i + 1}`));
+      }
+      const parts = parsed.map((m, i) => ({ num: m[1], label: labels[i], change: changes.length === pieces.length ? changes[i] : i === 0 && pieces.length === 1 ? changes[0] : null }));
+      if (parts.length === 1) return { mode: "single", num: parts[0].num, label: parts[0].label, changes };
+      return { mode: "multi", parts, changes };
+    }
+    return { mode: "raw", text: v, changes };
+  }
+
+  function shortValue(k) {
+    const pv = parseValue(k);
+    if (pv.mode === "single") return pv.num;
+    if (pv.mode === "multi") return pv.parts.map((p) => p.num).join(" / ");
+    if (pv.mode === "raw") return pv.text;
+    return "See breakdown";
+  }
+
+  function searchValue(k) {
+    const pv = parseValue(k);
+    if (pv.mode === "single") return pv.num;
+    if (pv.mode === "multi") return pv.parts[0].num + (pv.parts.length > 1 ? " …" : "");
+    return "";
+  }
+
+  /* ------------------------------------------------------------- index */
+  const INDEX = [];
+  DATA.sectors.forEach((s) => {
+    s.categories.forEach((c) => {
+      c.dimensions.forEach((d) => {
+        d.kpis.forEach((k) => {
+          k._dim = dimOf(d.name);
+          k._dimName = d.name;
+          INDEX.push({ s, c, d, k, hay: `${k.name} ${s.name} ${c.name} ${d.name} ${k.source}`.toLowerCase() });
+        });
+      });
+    });
+  });
+  const kpisOfCat = (c) => c.dimensions.flatMap((d) => d.kpis);
+  const kpisOfSector = (s) => s.categories.flatMap(kpisOfCat);
+  const sectorBySlug = (slug) => DATA.sectors.find((s) => s.slug === slug);
+  const kpiHref = (s, c, k) => `#/sector/${s.slug}/${c.slug}/${k.slug}`;
+
+  /* ------------------------------------------------------------- chrome */
+  function renderSectorNav(active) {
+    const nav = document.getElementById("sectorNav");
+    nav.innerHTML =
+      `<a href="#/" ${!active ? 'aria-current="page"' : ""}>${icon("home")}<span>All sectors</span></a>` +
+      DATA.sectors
+        .map((s) => `<a href="#/sector/${s.slug}" ${active === s.slug ? 'aria-current="page"' : ""}>${icon(SECTOR_META[s.slug]?.icon)}<span>${esc(SECTOR_META[s.slug]?.short || s.name)}</span></a>`)
+        .join("");
+    const cur = nav.querySelector('[aria-current="page"]');
+    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  document.getElementById("footerSectors").innerHTML = DATA.sectors.map((s) => `<li><a href="#/sector/${s.slug}">${esc(s.name)}</a></li>`).join("");
+
+  /* ------------------------------------------------------------- search */
+  function attachSearch(root, opts = {}) {
+    const input = root.querySelector("input");
+    const list = root.querySelector(".search__results");
+    let items = [];
+    let active = -1;
+
+    const hl = (text, terms) => {
+      let out = esc(text);
+      terms.forEach((t) => {
+        if (t.length < 2) return;
+        out = out.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"), "<mark>$1</mark>");
+      });
+      return out;
+    };
+
+    function update() {
+      const q = input.value.trim().toLowerCase();
+      if (!q) { list.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
+      const terms = q.split(/\s+/);
+      items = INDEX.filter((e) => terms.every((t) => e.hay.includes(t))).slice(0, 12);
+      active = -1;
+      list.innerHTML = items.length
+        ? items
+            .map(
+              (e, i) => `<a role="option" id="sr-${i}" class="search__item" href="${kpiHref(e.s, e.c, e.k)}" aria-selected="false">
+                <span class="ind__icon" style="${dimStyle(e.k._dim)}">${icon(e.k._dim.icon)}</span>
+                <span><strong>${hl(e.k.name, terms)}</strong><small>${esc(e.s.name)}${e.s.categories.length > 1 ? " · " + esc(e.c.name) : ""} · ${esc(e.k._dimName)}</small></span>
+                <span class="search__val tnum">${esc(searchValue(e.k))}</span></a>`
+            )
+            .join("")
+        : `<div class="search__empty">No indicators match “${esc(input.value)}”. Try a broader word such as “capacity”, “passengers” or “revenue”.</div>`;
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+    function move(d) {
+      if (!items.length) return;
+      active = (active + d + items.length) % items.length;
+      list.querySelectorAll(".search__item").forEach((el, i) => el.setAttribute("aria-selected", i === active ? "true" : "false"));
+      const el = list.querySelector(`#sr-${active}`);
+      el && el.scrollIntoView({ block: "nearest" });
+      input.setAttribute("aria-activedescendant", `sr-${active}`);
+    }
+    input.addEventListener("input", update);
+    input.addEventListener("focus", () => input.value && update());
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+      else if (e.key === "Enter") { const t = items[active >= 0 ? active : 0]; if (t) { e.preventDefault(); location.hash = kpiHref(t.s, t.c, t.k); } }
+      else if (e.key === "Escape") { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
+    });
+    document.addEventListener("click", (e) => { if (!root.contains(e.target)) list.hidden = true; });
+    if (opts.focus) input.focus();
+  }
+
+  /* ------------------------------------------------------------- HOME */
+  function renderHome() {
+    document.title = "PAIMANA · Infrastructure Performance Monitoring Dashboard";
+    renderSectorNav(null);
+    const total = INDEX.length;
+    const sources = new Set(INDEX.map((e) => e.k.source.split(",")[0].trim())).size;
+
+    // Sector tiles: same content as the live site (icon, name, subtitle), no upfront figures.
+    const sectorCards = DATA.sectors
+      .map((s, i) => {
+        const meta = SECTOR_META[s.slug] || {};
+        return `<a class="sector-card" href="#/sector/${s.slug}" aria-label="Open ${esc(s.name)} dashboard">
+          <div class="sector-card__art" aria-hidden="true">
+            <span class="sector-card__num">${String(i + 1).padStart(2, "0")}</span>
+            <span class="sector-card__icon">${icon(meta.icon)}</span>
+            <span class="sector-card__ghost">${icon(meta.icon)}</span>
+          </div>
+          <div class="sector-card__body">
+            <h3>${esc(s.name)}</h3>
+            <p>Comprehensive Analytics and Insights</p>
+            <span class="sector-card__cta">View dashboard ${icon("arrowR")}</span>
+          </div>
+        </a>`;
+      })
+      .join("");
+
+    main.innerHTML = `
+      <section class="hero" aria-labelledby="heroTitle">
+        <img class="hero__img" src="https://cms-bucket-tpp-mospi.s3.ap-south-1.amazonaws.com/uploads/1779102970145-365787121.jpg" alt="" />
+        <div class="container hero__inner">
+          <div class="hero__main">
+          <span class="hero__eyebrow">${icon("chart")} PAIMANA · MoSPI</span>
+          <h1 id="heroTitle">Infrastructure <span>Performance Monitoring</span> Dashboard</h1>
+          <p class="hero__sub">Monitoring India's infrastructure journey towards Viksit Bharat @2047 — one place to track access, quality, utilization, fiscal performance and affordability across key sectors.</p>
+          <div class="search" role="search">
+            <label for="globalSearch" class="sr-only">Search all indicators</label>
+            <div class="search__field">${icon("search")}
+              <input id="globalSearch" type="search" autocomplete="off" placeholder="Search ${total} indicators — e.g. installed capacity, passengers, toll" role="combobox" aria-expanded="false" aria-controls="globalResults" aria-autocomplete="list" />
+              <kbd aria-hidden="true">/</kbd>
+            </div>
+            <div class="search__results" id="globalResults" role="listbox" aria-label="Matching indicators" hidden></div>
+          </div>
+          </div>
+          <ul class="hero__stats" aria-label="PAIMANA at a glance">
+            <li class="hero__stat"><span class="hero__stat-icon">${icon("layers")}</span><strong class="tnum">${DATA.sectors.length}</strong><span>Infrastructure sectors</span></li>
+            <li class="hero__stat"><span class="hero__stat-icon">${icon("chart")}</span><strong class="tnum">${total}</strong><span>Performance indicators</span></li>
+            <li class="hero__stat"><span class="hero__stat-icon">${icon("target")}</span><strong class="tnum">5</strong><span>Assessment dimensions</span></li>
+            <li class="hero__stat"><span class="hero__stat-icon">${icon("database")}</span><strong class="tnum">${sources}</strong><span>Official data sources</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="sectorsTitle">
+        <div class="container">
+          <div class="section__head">
+            <div><h2 class="section__title" id="sectorsTitle">Explore sectors</h2>
+            <p class="section__desc">Choose a sector to open its dashboard directly.</p></div>
+          </div>
+          <div class="sector-grid">${sectorCards}</div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:8px" aria-labelledby="fwTitle">
+        <div class="container">
+          <div class="section__head"><div><h2 class="section__title" id="fwTitle">How performance is measured</h2>
+          <p class="section__desc">Every indicator belongs to one of five dimensions, so sectors can be compared on the same terms.</p></div></div>
+          <div class="framework">
+            ${DIMS.slice(0, 5).map((d) => `<div class="fw-card"><div class="fw-card__icon" style="background:var(${d.c}-bg);color:var(${d.c})">${icon(d.icon)}</div><h3>${d.label}</h3><p>${d.desc}</p></div>`).join("")}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:8px" aria-labelledby="aboutTitle">
+        <div class="container">
+          <div class="section__head"><h2 class="section__title" id="aboutTitle">About PAIMANA</h2></div>
+          <div class="about">
+            <div class="about__item"><span class="about__icon">${icon("layers")}</span><div><h3>PAIMANA initiative</h3><p>PAIMANA (Project Assessment Infrastructure Monitoring and Analytics for Nation Building) is an initiative of MoSPI to monitor projects and performance of infrastructure sub-sectors.</p></div></div>
+            <div class="about__item"><span class="about__icon">${icon("chart")}</span><div><h3>Comprehensive performance monitoring</h3><p>Revamped in collaboration with NIPFP and aligned with the Harmonized Master List of Infrastructure (2022), moving from output-based tracking to multi-dimensional assessment.</p></div></div>
+            <div class="about__item"><span class="about__icon">${icon("target")}</span><div><h3>Integrated infrastructure intelligence</h3><p>A unified, cross-sectoral view of infrastructure performance enabling integrated monitoring, trend analysis and evidence-based policymaking.</p></div></div>
+          </div>
+        </div>
+      </section>`;
+
+    attachSearch(main.querySelector(".search"));
+  }
+
+  /* ------------------------------------------------------------- DASHBOARD */
+  const state = { sector: null, cat: null, kpi: null, dim: null, q: "" };
+
+  function renderDashboard(sector, catSlug, kpiSlug) {
+    const cat = sector.categories.find((c) => c.slug === catSlug) || sector.categories[0];
+    const allK = kpisOfCat(cat);
+    const kpi = allK.find((k) => k.slug === kpiSlug) || allK[0];
+    const sameShell = state.sector === sector && state.cat === cat && main.querySelector(".dash-grid");
+
+    if (!sameShell) {
+      state.sector = sector; state.cat = cat; state.dim = kpi._dim.key; state.q = ""; state.kpi = kpi;
+      buildShell(sector, cat);
+    }
+    state.kpi = kpi;
+    // The list shows one dimension at a time: follow the indicator's dimension (deep links, search).
+    if (kpi._dim.key !== state.dim) { state.dim = kpi._dim.key; syncDimButtons(); renderList(); }
+    markCurrent();
+    renderDetail();
+    renderAbout();
+    document.title = `${kpi.name} · ${sector.name} · PAIMANA`;
+  }
+
+  function buildShell(sector, cat) {
+    renderSectorNav(sector.slug);
+    const meta = SECTOR_META[sector.slug] || {};
+    const all = kpisOfCat(cat);
+    const sources = [...new Set(all.map((k) => k.source))];
+
+    // dimension buttons (merged by dimension key in case of duplicates)
+    const dimCounts = {};
+    cat.dimensions.forEach((d) => { const k = dimOf(d.name).key; dimCounts[k] = (dimCounts[k] || 0) + d.kpis.length; });
+    // "All indicators" tab removed for now: one dimension is always selected.
+    const dimBtns =
+      DIMS.filter((d) => dimCounts[d.key])
+        .map((d) => `<button class="dim-btn" type="button" data-dim="${d.key}" aria-pressed="${d.key === state.dim}" style="${dimStyle(d)}" title="${esc(d.desc)}"><span class="dim-btn__icon">${icon(d.icon)}</span><span><strong>${d.label}</strong><small>${dimCounts[d.key]} metric${dimCounts[d.key] > 1 ? "s" : ""}</small></span></button>`)
+        .join("");
+
+    const catSwitch =
+      sector.categories.length > 1
+        ? `<div class="seg" role="group" aria-label="Sub-sector">${sector.categories
+            .map((c) => `<button type="button" data-cat="${c.slug}" aria-pressed="${c === cat}">${icon(CAT_ICONS[c.slug] || meta.icon)}${esc(c.name)}</button>`)
+            .join("")}</div>`
+        : "";
+
+    main.innerHTML = `
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="#/">${icon("home")} Home</a> ${icon("chevR")}
+          <span aria-current="page">${esc(sector.name)}${sector.categories.length > 1 ? " · " + esc(cat.name) : ""}</span>
+        </nav>
+        <div class="dash-head">
+          <span class="dash-head__icon">${icon(meta.icon)}</span>
+          <div>
+            <h1>${esc(sector.title)}</h1>
+            <p class="dash-head__sub">${all.length} indicators · Source${sources.length > 1 ? "s" : ""}: ${esc(sources.slice(0, 2).map((s) => s.split(",")[0]).join("; "))}${sources.length > 2 ? " and others" : ""}</p>
+          </div>
+          <div class="dash-head__right">${catSwitch}</div>
+        </div>
+
+        <div class="dims" role="group" aria-label="Filter indicators by dimension">${dimBtns}</div>
+
+        <!-- Key indicators strip hidden for now: remove the "hidden" attribute to bring it back -->
+        <section class="panel highlights" aria-labelledby="hlTitle" hidden>
+          <div class="highlights__label"><h2 id="hlTitle">Key indicators</h2><p>Latest values at a glance</p></div>
+          <div class="highlights__track" id="hlTrack"></div>
+        </section>
+
+        <div class="ind-select">
+          <label for="indSelect">Choose an indicator</label>
+          <select id="indSelect"></select>
+        </div>
+
+        <div class="dash-grid">
+          <aside class="panel ind-list" aria-labelledby="listTitle">
+            <div class="ind-list__head">
+              <h2 id="listTitle">Indicators <span id="listCount"></span></h2>
+              <div class="filter">${icon("search")}<label class="sr-only" for="indFilter">Filter indicators</label><input id="indFilter" type="search" placeholder="Filter indicators…" autocomplete="off" /></div>
+            </div>
+            <div class="ind-list__body" id="indBody"></div>
+            <div class="ind-list__foot" id="listNav"></div>
+          </aside>
+          <section class="detail" id="detail" aria-live="polite" tabindex="-1"></section>
+          <div class="dash-main">
+            <div id="vizSlot"></div>
+            <div id="navSlot"></div>
+          </div>
+          <aside class="panel about-ind" id="aboutInd" aria-labelledby="aboutTitle"></aside>
+        </div>
+      </div>`;
+
+    // highlights: round-robin across dimensions, up to 8
+    const queues = cat.dimensions.map((d) => d.kpis.slice());
+    const hl = [];
+    while (hl.length < 8 && queues.some((q) => q.length)) queues.forEach((q) => { if (q.length && hl.length < 8) hl.push(q.shift()); });
+    document.getElementById("hlTrack").innerHTML = hl
+      .map((k) => {
+        const t = parseChange(k.change, k.name)[0];
+        return `<button type="button" class="hl" data-kpi="${k.slug}" style="${dimStyle(k._dim)}">
+          <span class="hl__icon">${icon(k._dim.icon)}</span>
+          <span class="hl__name">${esc(k.name)}</span>
+          <span class="hl__val tnum" title="${esc(shortValue(k))}">${esc(shortValue(k))}</span>
+          ${t ? trendHTML(t) : ""}</button>`;
+      })
+      .join("");
+
+    // events
+    main.querySelectorAll(".dim-btn").forEach((b) => b.addEventListener("click", () => {
+      if (b.dataset.dim === state.dim) return;
+      state.dim = b.dataset.dim; state.q = ""; filter.value = "";
+      syncDimButtons(); renderList();
+      const first = visibleDims().flatMap((g) => g.kpis)[0];
+      if (first) goKpi(first.slug);
+    }));
+    main.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { location.hash = `#/sector/${sector.slug}/${b.dataset.cat}`; }));
+    main.querySelectorAll(".hl").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.kpi)));
+    const filter = document.getElementById("indFilter");
+    filter.addEventListener("input", () => { state.q = filter.value.trim().toLowerCase(); renderList(); });
+    document.getElementById("indSelect").addEventListener("change", (e) => goKpi(e.target.value));
+
+    renderList();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function goKpi(slug) {
+    location.hash = `#/sector/${state.sector.slug}/${state.cat.slug}/${slug}`;
+  }
+
+  function syncDimButtons() {
+    main.querySelectorAll(".dim-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dim === state.dim)));
+  }
+
+  function visibleDims() {
+    return state.cat.dimensions
+      .map((d) => ({ d, dim: dimOf(d.name), kpis: d.kpis.filter((k) => k._dim.key === state.dim && (!state.q || k.name.toLowerCase().includes(state.q))) }))
+      .filter((g) => g.kpis.length);
+  }
+
+  function renderList() {
+    const groups = visibleDims();
+    const n = groups.reduce((a, g) => a + g.kpis.length, 0);
+    document.getElementById("listCount").textContent = n;
+    document.getElementById("indBody").innerHTML = groups.length
+      ? groups
+          .map(
+            (g) => `<div class="ind-group" style="${dimStyle(g.dim)}" role="group" aria-label="${esc(g.d.name)}">
+              <p class="ind-group__title">${esc(g.d.name)}</p>
+              ${g.kpis.map((k) => `<button type="button" class="ind" data-kpi="${k.slug}"><span class="ind__icon">${icon(g.dim.icon)}</span><span>${esc(k.name)}</span></button>`).join("")}
+            </div>`
+          )
+          .join("")
+      : `<p class="ind-empty">No indicators match this filter.</p>`;
+    document.getElementById("indBody").querySelectorAll(".ind").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.kpi)));
+
+    const sel = document.getElementById("indSelect");
+    sel.innerHTML = groups.map((g) => `<optgroup label="${esc(g.d.name)}">${g.kpis.map((k) => `<option value="${k.slug}">${esc(k.name)}</option>`).join("")}</optgroup>`).join("");
+    markCurrent();
+    renderNav();
+  }
+
+  // Previous / next within the selected dimension: in the indicator panel footer (desktop) and below the chart (mobile).
+  function renderNav() {
+    if (!state.kpi) return;
+    const flat = visibleDims().flatMap((g) => g.kpis);
+    const i = flat.indexOf(state.kpi);
+    const prev = i > 0 ? flat[i - 1] : null;
+    const next = i >= 0 && i < flat.length - 1 ? flat[i + 1] : null;
+    const listNav = document.getElementById("listNav");
+    if (listNav) {
+      listNav.innerHTML = flat.length > 1 ? `
+        <nav class="list-nav" aria-label="Previous and next indicator">
+          <button class="btn btn--sm" type="button" ${prev ? `data-go="${prev.slug}" title="${esc(prev.name)}" aria-label="Previous indicator: ${esc(prev.name)}"` : "disabled"}>${icon("chevL")}<span>Prev</span></button>
+          <span class="list-nav__pos">${i >= 0 ? `${i + 1} of ${flat.length}` : `${flat.length} indicators`}</span>
+          <button class="btn btn--sm" type="button" ${next ? `data-go="${next.slug}" title="${esc(next.name)}" aria-label="Next indicator: ${esc(next.name)}"` : "disabled"}><span>Next</span>${icon("chevR")}</button>
+        </nav>` : "";
+    }
+    const navSlot = document.getElementById("navSlot");
+    if (navSlot) navSlot.innerHTML = `
+      <nav class="nav-pair" aria-label="Previous and next indicator">
+        ${prev ? `<button class="btn" type="button" data-go="${prev.slug}">${icon("chevL")}<span>${esc(prev.name)}</span></button>` : "<span></span>"}
+        ${next ? `<button class="btn" type="button" data-go="${next.slug}"><span>${esc(next.name)}</span>${icon("chevR")}</button>` : ""}
+      </nav>`;
+    [listNav, navSlot].forEach((el) => el && el.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.go))));
+  }
+
+  function markCurrent() {
+    if (!state.kpi) return;
+    main.querySelectorAll("[data-kpi]").forEach((el) => {
+      const on = el.dataset.kpi === state.kpi.slug;
+      el.setAttribute("aria-current", on ? "true" : "false");
+      if (on && el.classList.contains("ind")) {
+        const box = el.closest(".ind-list__body");
+        const top = el.offsetTop - box.offsetTop;
+        if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 3;
+      }
+    });
+    const sel = document.getElementById("indSelect");
+    if (sel) sel.value = state.kpi.slug;
+    const cur = main.querySelector('.hl[aria-current="true"]');
+    if (cur) cur.parentElement.scrollTo({ left: cur.offsetLeft - cur.parentElement.offsetLeft - 8, behavior: "smooth" });
+  }
+
+  function renderDetail() {
+    const k = state.kpi;
+    const s = state.sector;
+    const dim = k._dim;
+    const pv = parseValue(k);
+
+    let valueHTML = "";
+    if (pv.mode === "single") {
+      valueHTML = `<div class="value-block" style="${dimStyle(dim)}">
+        <span class="value-block__icon">${icon(dim.icon)}</span>
+        <div>
+          <div class="value-block__num tnum">${esc(pv.num)}</div>
+          <div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}${pv.label ? `<span>${esc(pv.label)}</span>` : ""}</div>
+        </div></div>`;
+    } else if (pv.mode === "multi") {
+      valueHTML = `<div class="value-parts">${pv.parts
+        .map((p) => `<div class="vpart"><p class="vpart__label">${esc(p.label)}</p><p class="vpart__num tnum">${esc(p.num)}</p>${p.change ? trendHTML(p.change, p.label) : ""}</div>`)
+        .join("")}</div>${pv.changes.length && !pv.parts.some((p) => p.change) ? `<div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}</div>` : ""}`;
+    } else if (pv.mode === "raw") {
+      valueHTML = `<div class="value-block" style="${dimStyle(dim)}">
+        <span class="value-block__icon">${icon(dim.icon)}</span>
+        <div><div class="value-block__raw">${esc(pv.text)}</div>
+        <div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}</div></div></div>`;
+    } else {
+      valueHTML = `<div class="value-block" style="${dimStyle(dim)}">
+        <span class="value-block__icon">${icon("chart")}</span>
+        <div><div class="value-block__raw">Detailed breakdown available in the visual below</div>
+        <div class="value-block__meta"><span>This indicator is reported as a table or distribution rather than a single headline figure.</span></div></div></div>`;
+    }
+
+    const det = document.getElementById("detail");
+    const vizSlot = document.getElementById("vizSlot");
+    det.innerHTML = `
+      <div class="panel detail__card">
+        <div class="detail__top">
+          <div>
+            <h2 class="detail__title">${esc(k.name)}</h2>
+            <div class="detail__chips">
+              <span class="chip" style="color:var(${dim.c});background:var(${dim.c}-bg)">${icon(dim.icon)}${esc(k._dimName)}</span>
+              ${k.period ? `<span class="chip">${icon("calendar")}${esc(k.period)}</span>` : ""}
+            </div>
+          </div>
+          <div class="detail__actions" hidden><!-- Share / Print hidden for now: remove "hidden" to restore -->
+            <button class="btn" type="button" id="copyLink" aria-label="Copy link to this indicator">${icon("link")}<span>Share</span></button>
+            <button class="btn" type="button" id="printBtn" aria-label="Print this indicator">${icon("printer")}</button>
+          </div>
+        </div>
+        ${k.hint && norm(k.hint).toLowerCase() !== norm(k.name).toLowerCase() && !norm(k.description).toLowerCase().includes(norm(k.hint).toLowerCase().slice(0, 50)) ? `<p class="detail__hint" hidden>${esc(k.hint)}</p>` : ""}
+        ${valueHTML}
+      </div>`;
+
+    vizSlot.innerHTML = `<section class="panel viz" aria-labelledby="vizTitle">
+        <div class="viz__head">
+          <div><h3 id="vizTitle">Trend &amp; breakdown</h3><p>Hover or use arrow keys on the chart to read values. Switch views, filter, or download the data.</p></div>
+        </div>
+        <div class="viz__body" id="chartRoot"><div class="pmc-loading">Loading data…</div></div>
+      </section>`;
+    const chartRoot = vizSlot.querySelector("#chartRoot");
+    const token = (renderDetail._t = (renderDetail._t || 0) + 1);
+    loadSeries(s.slug).then((bySector) => {
+      if (token !== renderDetail._t) return;
+      const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
+      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " · " + k.period : "") });
+    }, () => { chartRoot.innerHTML = '<div class="pmc-empty">Could not load the data for this indicator. Please try again.</div>'; });
+
+    renderNav();
+    det.querySelector("#copyLink").addEventListener("click", copyLink);
+    det.querySelector("#printBtn").addEventListener("click", () => window.print());
+  }
+
+  const seriesCache = {};
+  function loadSeries(slug) {
+    if (seriesCache[slug]) return seriesCache[slug];
+    seriesCache[slug] = new Promise((resolve, reject) => {
+      if (window.PAIMANA_SERIES && window.PAIMANA_SERIES[slug]) return resolve(window.PAIMANA_SERIES[slug]);
+      const sc = document.createElement("script");
+      sc.src = `series/${slug}.js`;
+      sc.onload = () => resolve((window.PAIMANA_SERIES || {})[slug] || {});
+      sc.onerror = () => { delete seriesCache[slug]; reject(); };
+      document.head.append(sc);
+    });
+    return seriesCache[slug];
+  }
+
+  function renderAbout() {
+    const k = state.kpi;
+    const paras = (k.description || "").split(/\n\s*\n/).map(norm).filter(Boolean);
+    const def = paras[0] || k.hint || "Definition not yet available.";
+    const ctx = paras.slice(1);
+    const notes = (k.note || "").split(/\s*\|\s*|\n+/).map(norm).filter(Boolean);
+    const box = document.getElementById("aboutInd");
+    box.innerHTML = `
+      <h2 id="aboutTitle">${icon("info")} About this indicator</h2>
+      <div class="ai-row">${icon("file")}<div><h3>Definition</h3><p>${esc(def)}</p></div></div>
+      ${ctx.length ? `<div class="ai-row">${icon("target")}<div><h3>Why it matters</h3><div class="clamp" id="ctxText">${ctx.map((p) => `<p>${esc(p)}</p>`).join("")}</div><button class="linkbtn" type="button" id="ctxMore" aria-expanded="false" aria-controls="ctxText">Read more</button></div></div>` : ""}
+      <div class="ai-row">${icon("database")}<div><h3>Data source</h3><p>${esc(k.source || "—")}</p></div></div>
+      <div class="ai-row">${icon("calendar")}<div><h3>Reference period</h3><p>${esc(k.period || "—")}</p></div></div>
+      ${notes.length ? `<div class="ai-row">${icon("note")}<div><h3>Notes</h3><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div></div>` : ""}`;
+    const more = box.querySelector("#ctxMore");
+    if (more) {
+      const t = box.querySelector("#ctxText");
+      if (t.scrollHeight <= t.clientHeight + 2) more.remove();
+      else more.addEventListener("click", () => { const open = t.classList.toggle("clamp"); more.textContent = open ? "Read more" : "Show less"; more.setAttribute("aria-expanded", String(!open)); });
+    }
+  }
+
+  function copyLink() {
+    const url = location.href;
+    const done = () => toast("Link to this indicator copied");
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, () => toast(url));
+    else { const ta = document.createElement("textarea"); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast(url); } ta.remove(); }
+  }
+  let toastT;
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("is-on");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("is-on"), 2200);
+  }
+
+  /* ------------------------------------------------------------- router */
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    if (parts[0] === "sector") {
+      const s = sectorBySlug(parts[1]);
+      if (s) {
+        const wasOther = state.sector !== s;
+        renderDashboard(s, parts[2], parts[3]);
+        if (!wasOther && window.innerWidth <= 860) document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+        if (wasOther) main.focus({ preventScroll: true });
+        return;
+      }
+    }
+    state.sector = null; state.cat = null;
+    renderHome();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("hashchange", route);
+
+  /* ------------------------------------------------------------- a11y prefs */
+  const FS = [14, 16, 18, 20];
+  let fsIdx = Number(localStorage.getItem("pm-fs") ?? 1);
+  const applyFs = () => { document.documentElement.style.setProperty("--fs", FS[fsIdx] + "px"); localStorage.setItem("pm-fs", fsIdx); };
+  document.querySelectorAll("[data-font]").forEach((b) =>
+    b.addEventListener("click", () => { const d = Number(b.dataset.font); fsIdx = d === 0 ? 1 : Math.max(0, Math.min(FS.length - 1, fsIdx + d)); applyFs(); toast(`Text size ${FS[fsIdx]}px`); })
+  );
+  applyFs();
+  const ct = document.getElementById("contrastToggle");
+  const applyHc = (on) => { document.documentElement.classList.toggle("hc", on); ct.setAttribute("aria-pressed", String(on)); localStorage.setItem("pm-hc", on ? "1" : "0"); };
+  ct.addEventListener("click", () => applyHc(!document.documentElement.classList.contains("hc")));
+  applyHc(localStorage.getItem("pm-hc") === "1");
+
+  // "/" focuses the nearest search box
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || /input|textarea|select/i.test(document.activeElement.tagName)) return;
+    const box = document.getElementById("globalSearch") || document.getElementById("indFilter");
+    if (box) { e.preventDefault(); box.focus(); }
+  });
+
+  route();
+})();

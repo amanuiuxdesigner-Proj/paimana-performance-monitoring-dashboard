@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PAIMANA · Infrastructure Performance Monitoring Dashboard</title>
+  <meta name="description" content="Monitoring India's infrastructure journey towards Viksit Bharat @2047 — Ministry of Statistics and Programme Implementation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Government strip with accessibility controls -->
+  <div class="gov-strip">
+    <div class="container gov-strip__inner">
+      <span class="gov-strip__label">Government of India</span>
+      <div class="a11y" role="group" aria-label="Accessibility options">
+        <a class="a11y__btn a11y__skip" href="#main">Skip to content</a>
+        <span class="a11y__sep" aria-hidden="true"></span>
+        <button class="a11y__btn" type="button" data-font="-1" aria-label="Decrease text size">A<sup>−</sup></button>
+        <button class="a11y__btn" type="button" data-font="0" aria-label="Reset text size">A</button>
+        <button class="a11y__btn" type="button" data-font="1" aria-label="Increase text size">A<sup>+</sup></button>
+        <span class="a11y__sep" aria-hidden="true"></span>
+        <button class="a11y__btn" type="button" id="contrastToggle" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></svg>
+          <span>High contrast</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="brand-bar">
+    <div class="container brand-bar__inner">
+      <a href="#/" class="brand-bar__ministry" aria-label="PAIMANA home">
+        <img src="https://paimana-perf.mospi.gov.in/logo/logo-mospi.png" alt="Ministry of Statistics and Programme Implementation, Government of India" height="44" />
+        <span class="brand-bar__divider" aria-hidden="true"></span>
+        <img src="https://paimana-perf.mospi.gov.in/logo/logo-data-for-development.png" alt="Data for Development" height="40" />
+      </a>
+      <img class="brand-bar__paimana" src="https://paimana-perf.mospi.gov.in/assets/icons/branding/paimana-logo.svg" alt="PAIMANA" height="40" />
+    </div>
+    <!-- Sector tab bar hidden for now: remove the "hidden" attribute to bring it back -->
+    <nav class="sector-nav" aria-label="Sectors" hidden>
+      <div class="container sector-nav__inner" id="sectorNav"></div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__grid">
+      <div>
+        <img src="https://paimana-perf.mospi.gov.in/logo/logo-mospi.png" alt="Ministry of Statistics and Programme Implementation" height="44" />
+        <h2 class="site-footer__h">Get in touch</h2>
+        <address>
+          Ministry of Statistics and Programme Implementation, Government of India,<br />
+          Khurshid Lal Bhawan, Janpath, New Delhi-110001 (India)
+        </address>
+      </div>
+      <div>
+        <h2 class="site-footer__h">Sectors</h2>
+        <ul class="site-footer__links" id="footerSectors"></ul>
+      </div>
+      <div>
+        <h2 class="site-footer__h">About the data</h2>
+        <p class="site-footer__p">Indicators are compiled from line ministries and regulators (CEA, AAI, DGCA, TRAI, DoT, MoRTH and others). Each indicator shows its data source and reference period.</p>
+      </div>
+    </div>
+    <div class="site-footer__base">
+      <div class="container">
+        <p><strong>Content owned and maintained by:</strong> Infrastructure &amp; Project Monitoring Division (IPMD) | Ministry of Statistics and Programme Implementation.</p>
+        <p>Copyright 2026 Ministry of Statistics and Programme Implementation</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
