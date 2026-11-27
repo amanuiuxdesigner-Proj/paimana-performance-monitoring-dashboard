@@ -2,3 +2,4 @@
 .vercel
 __pycache__/
 tools/series_raw.json
+.env*
