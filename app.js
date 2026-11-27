@@ -424,13 +424,7 @@
       .join("");
 
     // events
-    main.querySelectorAll(".dim-btn").forEach((b) => b.addEventListener("click", () => {
-      if (b.dataset.dim === state.dim) return;
-      state.dim = b.dataset.dim; state.q = ""; filter.value = "";
-      syncDimButtons(); renderList();
-      const first = visibleDims().flatMap((g) => g.kpis)[0];
-      if (first) goKpi(first.slug);
-    }));
+    main.querySelectorAll(".dim-btn").forEach((b) => b.addEventListener("click", () => selectDim(b.dataset.dim)));
     main.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { location.hash = `#/sector/${sector.slug}/${b.dataset.cat}`; }));
     main.querySelectorAll(".hl").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.kpi)));
     const filter = document.getElementById("indFilter");
@@ -477,29 +471,42 @@
     renderNav();
   }
 
-  // Previous / next within the selected dimension: in the indicator panel footer (desktop) and below the chart (mobile).
+  // Switch dimension tab and open its first indicator.
+  function selectDim(key) {
+    if (!key || key === state.dim) return;
+    state.dim = key; state.q = "";
+    const filter = document.getElementById("indFilter");
+    if (filter) filter.value = "";
+    syncDimButtons(); renderList();
+    const first = visibleDims().flatMap((g) => g.kpis)[0];
+    if (first) goKpi(first.slug);
+  }
+
+  // Previous / next step through the dimension tabs (Access → Utilization → …):
+  // in the indicator panel footer (desktop) and below the chart (mobile).
   function renderNav() {
     if (!state.kpi) return;
-    const flat = visibleDims().flatMap((g) => g.kpis);
-    const i = flat.indexOf(state.kpi);
-    const prev = i > 0 ? flat[i - 1] : null;
-    const next = i >= 0 && i < flat.length - 1 ? flat[i + 1] : null;
+    const order = [...main.querySelectorAll(".dim-btn")].map((b) => b.dataset.dim);
+    const i = order.indexOf(state.dim);
+    const label = (key) => (DIMS.find((d) => d.key === key) || {}).label || key;
+    const prev = i > 0 ? order[i - 1] : null;
+    const next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
     const listNav = document.getElementById("listNav");
     if (listNav) {
-      listNav.innerHTML = flat.length > 1 ? `
-        <nav class="list-nav" aria-label="Previous and next indicator">
-          <button class="btn btn--sm" type="button" ${prev ? `data-go="${prev.slug}" title="${esc(prev.name)}" aria-label="Previous indicator: ${esc(prev.name)}"` : "disabled"}>${icon("chevL")}<span>Prev</span></button>
-          <span class="list-nav__pos">${i >= 0 ? `${i + 1} of ${flat.length}` : `${flat.length} indicators`}</span>
-          <button class="btn btn--sm" type="button" ${next ? `data-go="${next.slug}" title="${esc(next.name)}" aria-label="Next indicator: ${esc(next.name)}"` : "disabled"}><span>Next</span>${icon("chevR")}</button>
+      listNav.innerHTML = order.length > 1 ? `
+        <nav class="list-nav" aria-label="Previous and next dimension">
+          <button class="btn btn--sm" type="button" ${prev ? `data-dimgo="${prev}" title="${esc(label(prev))}" aria-label="Previous dimension: ${esc(label(prev))}"` : "disabled"}>${icon("chevL")}<span>Prev</span></button>
+          <span class="list-nav__pos">${i + 1} of ${order.length}</span>
+          <button class="btn btn--sm" type="button" ${next ? `data-dimgo="${next}" title="${esc(label(next))}" aria-label="Next dimension: ${esc(label(next))}"` : "disabled"}><span>Next</span>${icon("chevR")}</button>
         </nav>` : "";
     }
     const navSlot = document.getElementById("navSlot");
     if (navSlot) navSlot.innerHTML = `
-      <nav class="nav-pair" aria-label="Previous and next indicator">
-        ${prev ? `<button class="btn" type="button" data-go="${prev.slug}">${icon("chevL")}<span>${esc(prev.name)}</span></button>` : "<span></span>"}
-        ${next ? `<button class="btn" type="button" data-go="${next.slug}"><span>${esc(next.name)}</span>${icon("chevR")}</button>` : ""}
+      <nav class="nav-pair" aria-label="Previous and next dimension">
+        ${prev ? `<button class="btn" type="button" data-dimgo="${prev}">${icon("chevL")}<span>${esc(label(prev))}</span></button>` : "<span></span>"}
+        ${next ? `<button class="btn" type="button" data-dimgo="${next}"><span>${esc(label(next))}</span>${icon("chevR")}</button>` : ""}
       </nav>`;
-    [listNav, navSlot].forEach((el) => el && el.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.go))));
+    [listNav, navSlot].forEach((el) => el && el.querySelectorAll("[data-dimgo]").forEach((b) => b.addEventListener("click", () => selectDim(b.dataset.dimgo))));
   }
 
   function markCurrent() {
