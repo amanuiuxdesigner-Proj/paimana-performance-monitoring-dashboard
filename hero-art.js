@@ -1,99 +1,132 @@
 /* Sector illustrations for the indicator page header (decorative, aria-hidden).
-   Soft-blue flat vectors, 420×150, drawn to sit on the right and fade into the white panel. */
+   Style: precise technical line-art on a faint blueprint dot grid — thin navy strokes,
+   one brand-blue accent, pale fills. 420×150, anchored right, fades into the panel. */
 (function () {
-  const C = { sky0: "#F0F9FF", sky1: "#CFE8FB", far: "#BFDBFE", near: "#93C5FD", mid: "#60A5FA", brand: "#0D98D5", deep: "#1E5A8A", white: "#FFFFFF" };
+  const NAVY = "#153B62", BLUE = "#0D98D5", PALE = "#E3F1FC", PALE2 = "#CFE5F7", MID = "#9CC9EC";
+  const line = `fill="none" stroke="${NAVY}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"`;
+  const thin = `fill="none" stroke="${NAVY}" stroke-width=".8" stroke-opacity=".45" stroke-linecap="round"`;
+
   const wrap = (body) =>
     `<svg viewBox="0 0 420 150" preserveAspectRatio="xMaxYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky0}"/><stop offset="1" stop-color="${C.sky1}"/></linearGradient></defs>
-      <rect width="420" height="150" fill="url(#hs)"/>${body}</svg>`;
-  const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.5" y="0" width="3" height="12" fill="${C.deep}" opacity=".45"/><circle cx="0" cy="-4" r="9" fill="${C.mid}" opacity=".75"/><circle cx="-5" cy="2" r="6" fill="${C.mid}" opacity=".6"/><circle cx="5" cy="1" r="6.5" fill="${C.mid}" opacity=".65"/></g>`;
-  const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${C.white}" opacity=".9"><ellipse cx="0" cy="0" rx="18" ry="7"/><ellipse cx="-9" cy="-4" rx="9" ry="7"/><ellipse cx="6" cy="-7" rx="11" ry="9"/></g>`;
-  const hills = `<path d="M90 150 C170 78 240 70 300 96 S390 50 420 40 V150Z" fill="${C.far}"/><path d="M40 150 C140 112 230 104 300 122 S390 108 420 100 V150Z" fill="${C.near}" opacity=".85"/>`;
+      <defs>
+        <pattern id="hgrid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="${BLUE}" fill-opacity=".22"/></pattern>
+        <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F4FAFF" stop-opacity="0"/><stop offset=".6" stop-color="#EEF7FE"/><stop offset="1" stop-color="#E2F0FC"/></linearGradient>
+        <linearGradient id="hnavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5A8F"/><stop offset="1" stop-color="${NAVY}"/></linearGradient>
+      </defs>
+      <rect width="420" height="150" fill="url(#hbg)"/><rect width="420" height="150" fill="url(#hgrid)"/>${body}</svg>`;
+
+  // lattice transmission/telecom tower: centre x, base y, top y, half-width at base
+  function lattice(x, base, top, hw, segs) {
+    const tw = hw * 0.18, out = [];
+    const at = (t) => [x - (hw - (hw - tw) * t), x + (hw - (hw - tw) * t), base - (base - top) * t];
+    out.push(`<path d="M${x - hw} ${base} L${x - tw} ${top} M${x + hw} ${base} L${x + tw} ${top}" ${line}/>`);
+    for (let i = 0; i < segs; i++) {
+      const [l0, r0, y0] = at(i / segs), [l1, r1, y1] = at((i + 1) / segs);
+      out.push(`<path d="M${l0} ${y0} H${r0} M${l0} ${y0} L${r1} ${y1} M${r0} ${y0} L${l1} ${y1}" ${thin} stroke-opacity=".7"/>`);
+    }
+    return out.join("");
+  }
+  const skyline = (x0, base, spec) => {
+    let x = x0;
+    return spec.map(([w, h]) => { const r = `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${PALE2}" fill-opacity=".55" stroke="${NAVY}" stroke-opacity=".22" stroke-width=".7"/>`; x += w + 2; return r; }).join("");
+  };
 
   const ART = {
+    /* Perspective expressway with overhead sign gantry, street lights and a distant skyline */
     "road-transport-highways": wrap(`
-      <circle cx="345" cy="38" r="16" fill="${C.white}" opacity=".8"/>
-      ${hills}
-      <path d="M160 150 C230 128 300 104 420 78 L420 92 C320 112 262 134 222 150Z" fill="${C.deep}" opacity=".55"/>
-      <path d="M160 150 C230 128 300 104 420 78" stroke="${C.white}" stroke-width="3" fill="none"/>
-      <path d="M222 150 C262 134 320 112 420 92" stroke="${C.white}" stroke-width="3" fill="none"/>
-      <path d="M192 150 C248 131 310 108 420 85" stroke="${C.white}" stroke-width="2.2" stroke-dasharray="11 9" fill="none"/>
-      ${tree(372, 62, 1.1)}${tree(398, 70, .9)}${tree(300, 92, .8)}${tree(130, 128, .7)}
-      <g transform="translate(296 104) rotate(-17)"><rect x="0" y="0" width="22" height="9" rx="3" fill="${C.brand}"/><rect x="5" y="-5" width="11" height="6" rx="2" fill="${C.brand}"/><circle cx="5" cy="9" r="2.2" fill="${C.deep}"/><circle cx="17" cy="9" r="2.2" fill="${C.deep}"/></g>`),
+      ${skyline(214, 70, [[10, 18], [8, 28], [12, 14], [9, 34], [14, 22], [8, 16], [11, 30], [10, 12], [13, 24], [9, 18], [12, 36], [10, 20], [14, 14], [9, 26]])}
+      <path d="M150 70 H420" ${thin}/>
+      <path d="M332 70 L196 150 H470 L346 70Z" fill="${PALE}"/>
+      <path d="M332 70 L196 150 M346 70 L470 150" ${line}/>
+      <path d="M335 70 L262 150 M343 70 L404 150" ${thin} stroke-dasharray="6 7"/>
+      <path d="M339 70 L333 150" stroke="${BLUE}" stroke-width="1.6" stroke-dasharray="8 8"/>
+      <path d="M262 150 V96 M412 150 V96" ${line}/>
+      <rect x="262" y="88" width="150" height="5" fill="${NAVY}" fill-opacity=".85"/>
+      <rect x="292" y="94" width="40" height="15" rx="1.5" fill="${BLUE}"/><rect x="342" y="94" width="40" height="15" rx="1.5" fill="${BLUE}" fill-opacity=".85"/>
+      <path d="M300 101.5 H322 M318 98 L322 101.5 L318 105 M352 101.5 H374 M370 98 L374 101.5 L370 105" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      ${[[226, 128, 22], [292, 92, 14], [318, 78, 8]].map(([x, y, h]) => `<path d="M${x} ${y} V${y - h} h${h * 0.35}" ${line} stroke-width="1"/><circle cx="${x + h * 0.35}" cy="${y - h}" r="1.4" fill="${BLUE}"/>`).join("")}`),
 
+    /* High-speed train in profile under overhead catenary */
     railways: wrap(`
-      <circle cx="350" cy="36" r="15" fill="${C.white}" opacity=".8"/>
-      ${hills}
-      <path d="M120 118 H420 V126 H120Z" fill="${C.deep}" opacity=".5"/>
-      ${[150, 205, 260, 315, 370].map((x) => `<path d="M${x} 126 V150 H${x + 40} V126 A20 16 0 0 0 ${x} 126Z" fill="${C.mid}" opacity=".55"/>`).join("")}
-      <path d="M120 117 H420" stroke="${C.white}" stroke-width="2"/>
-      <g>
-        <path d="M210 88 H300 V114 H200 V100 Q200 88 210 88Z" fill="${C.brand}"/>
-        <rect x="304" y="88" width="56" height="26" rx="4" fill="${C.brand}" opacity=".9"/>
-        <rect x="364" y="88" width="56" height="26" rx="4" fill="${C.brand}" opacity=".8"/>
-        <path d="M203 99 Q205 92 213 92 H224 V101 H203Z" fill="${C.white}" opacity=".9"/>
-        ${[232, 250, 268, 312, 328, 344, 372, 388, 404].map((x) => `<rect x="${x}" y="93" width="11" height="8" rx="1.5" fill="${C.white}" opacity=".85"/>`).join("")}
-        <rect x="200" y="106" width="220" height="3" fill="${C.white}" opacity=".5"/>
-        ${[214, 236, 288, 318, 346, 378, 406].map((x) => `<circle cx="${x}" cy="115" r="3" fill="${C.deep}"/>`).join("")}
-      </g>
-      ${tree(160, 104, .8)}`),
+      ${skyline(170, 104, [[10, 16], [12, 26], [9, 12], [14, 30], [10, 20], [12, 14], [9, 24], [13, 18], [10, 28], [12, 16], [9, 22], [14, 12], [10, 26], [12, 18], [11, 14], [13, 22], [9, 16], [12, 20]])}
+      <path d="M150 46 H420" ${line} stroke-width="1"/>
+      ${[200, 300, 400].map((x) => `<path d="M${x} 124 V40 M${x} 46 h-14" ${line}/>`).join("")}
+      <path d="M140 124 H420" ${line}/>
+      <path d="M140 128 H420" ${thin} stroke-dasharray="2 6" stroke-width="2"/>
+      <path d="M156 116 V104 Q158 86 196 80 L240 76 H420 V116Z" fill="url(#hnavy)"/>
+      <path d="M200 86 L240 82 H420 V93 H192Z" fill="${PALE}" fill-opacity=".95"/>
+      ${Array.from({ length: 12 }, (_, i) => `<path d="M${252 + i * 14} 82 V93" stroke="${NAVY}" stroke-opacity=".35" stroke-width=".8"/>`).join("")}
+      <path d="M172 101 Q178 98 192 97 L420 97" stroke="${BLUE}" stroke-width="2.4" fill="none"/>
+      <path d="M318 76 V58 M318 76 L330 62 L318 52 M318 52 L334 47" ${line} stroke-width="1"/>
+      ${[190, 214, 300, 324, 386, 410].map((x) => `<circle cx="${x}" cy="118.5" r="4" fill="#fff" stroke="${NAVY}" stroke-width="1.2"/>`).join("")}`),
 
+    /* Airliner climbing on a dotted flight path, runway perspective and control tower */
     "civil-aviation": wrap(`
-      ${cloud(250, 40, 1)}${cloud(370, 28, .8)}${cloud(320, 70, .6)}
-      <path d="M150 150 C220 132 300 128 420 124 V150Z" fill="${C.far}"/>
-      <path d="M250 150 L330 128 H372 L362 150Z" fill="${C.deep}" opacity=".45"/>
-      <path d="M306 150 L351 128" stroke="${C.white}" stroke-width="2" stroke-dasharray="7 6"/>
-      <g transform="translate(395 92)"><rect x="-4" y="0" width="8" height="34" fill="${C.mid}"/><path d="M-12 -4 H12 L9 6 H-9Z" fill="${C.brand}"/><rect x="-9" y="-2" width="18" height="5" fill="${C.white}" opacity=".7"/></g>
-      <g transform="translate(300 62) rotate(-14)" fill="${C.brand}">
-        <path d="M-46 0 Q-50 -6 -40 -6 H30 Q46 -6 52 0 Q46 6 30 6 H-40 Q-50 6 -46 0Z"/>
-        <path d="M-6 -4 L-22 -30 H-12 L14 -4Z"/>
-        <path d="M-6 4 L-20 26 H-10 L14 4Z" opacity=".85"/>
-        <path d="M-40 -5 L-50 -20 H-42 L-30 -5Z"/>
-        ${[-28, -18, -8, 2, 12, 22, 32].map((x) => `<circle cx="${x}" cy="-1" r="1.8" fill="${C.white}"/>`).join("")}
-      </g>
-      <path d="M200 92 Q240 84 262 72" stroke="${C.white}" stroke-width="2" stroke-dasharray="3 6" fill="none" opacity=".9"/>`),
+      <path d="M150 124 C230 118 300 112 420 108" ${thin}/>
+      <path d="M232 150 L330 116 H372 L384 150Z" fill="${PALE}"/>
+      <path d="M232 150 L330 116 M384 150 L372 116" ${line}/>
+      <path d="M308 150 L351 116" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="7 6"/>
+      ${[0, 1, 2, 3].map((i) => `<path d="M${262 + i * 7} 146 l3 -8" stroke="${NAVY}" stroke-opacity=".5" stroke-width="1.6"/>`).join("")}
+      <path d="M396 122 V82 M388 82 H404 L401 70 H391Z M392 76 H400" ${line}/>
+      <path d="M390 122 H402" ${line}/>
+      <path d="M176 138 C210 118 236 100 262 86" stroke="${BLUE}" stroke-width="1.3" stroke-dasharray="1.5 5" stroke-linecap="round" fill="none"/>
+      <g transform="translate(262 82) rotate(-14)">
+        <path d="M0 0 C4 -6 14 -8 24 -8 L122 -8 C134 -8 142 -4 148 0 C142 4 134 6 122 6 L24 6 C12 6 4 4 0 0Z" fill="url(#hnavy)"/>
+        <path d="M6 -6 L1 -34 L15 -34 L36 -8Z" fill="url(#hnavy)"/>
+        <path d="M8 -1 L-4 10 L7 10 L26 1Z" fill="${NAVY}" fill-opacity=".85"/>
+        <path d="M62 2 L42 30 L57 30 L95 3Z" fill="${NAVY}" fill-opacity=".9"/>
+        <ellipse cx="68" cy="13" rx="11" ry="4.2" fill="${BLUE}"/>
+        <path d="M30 -2 H128" stroke="${BLUE}" stroke-width="1.6"/>
+        ${Array.from({ length: 13 }, (_, i) => `<circle cx="${36 + i * 7}" cy="-4.2" r="1.1" fill="#fff" fill-opacity=".85"/>`).join("")}
+        <path d="M131 -5 Q138 -5 142 -2" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" fill="none"/>
+      </g>`),
 
+    /* Container vessel alongside a ship-to-shore gantry crane */
     "ports-shipping-waterways": wrap(`
-      <circle cx="330" cy="34" r="14" fill="${C.white}" opacity=".8"/>
-      <g transform="translate(388 30)" stroke="${C.deep}" stroke-width="3" fill="none" opacity=".7"><path d="M0 0 V84"/><path d="M-50 0 H22"/><path d="M0 0 L-50 0 M0 16 L-38 0"/><path d="M-36 0 V26" stroke-width="1.5"/></g>
-      <rect x="342" y="56" width="10" height="8" fill="${C.brand}"/>
-      <path d="M170 104 H420 V112 Q330 122 196 122 Z" fill="${C.deep}" opacity=".8"/>
-      <path d="M196 104 L184 104 Q176 104 180 112 L196 122" fill="${C.deep}" opacity=".8"/>
-      ${[[210, 88, C.brand], [234, 88, C.mid], [258, 88, C.brand], [282, 88, C.near], [306, 88, C.brand], [222, 72, C.mid], [246, 72, C.near], [270, 72, C.brand], [294, 72, C.mid]]
-        .map(([x, y, f]) => `<rect x="${x}" y="${y}" width="22" height="15" rx="1.5" fill="${f}" stroke="${C.white}" stroke-width="1.2"/>`).join("")}
-      <path d="M330 104 V80 H352 V104Z" fill="${C.white}" opacity=".9"/><rect x="334" y="85" width="14" height="4" fill="${C.brand}" opacity=".6"/>
-      <path d="M0 128 Q20 122 40 128 T80 128 T120 128 T160 128 T200 128 T240 128 T280 128 T320 128 T360 128 T400 128 T440 128 V150 H0Z" fill="${C.mid}" opacity=".55"/>
-      <path d="M0 138 Q20 132 40 138 T80 138 T120 138 T160 138 T200 138 T240 138 T280 138 T320 138 T360 138 T400 138 T440 138 V150 H0Z" fill="${C.brand}" opacity=".35"/>`),
+      <path d="M150 124 H420" ${line} stroke-width="1"/>
+      ${[130, 136, 142].map((y, i) => `<path d="M${170 + i * 18} ${y} q10 -2.5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" ${thin} stroke-opacity="${0.4 - i * 0.1}"/>`).join("")}
+      <path d="M186 124 V30 M220 124 V30 M186 30 H220 M178 38 H412 M186 60 H220 M186 30 L220 60 M220 30 L186 60 M186 60 L220 92 M220 60 L186 92 M186 92 H220" ${line}/>
+      <path d="M412 38 V44 M260 38 V44" ${line} stroke-width="1"/>
+      <rect x="282" y="40" width="16" height="9" rx="1" fill="${BLUE}"/>
+      <path d="M290 49 V70" stroke="${NAVY}" stroke-width=".8"/>
+      <rect x="282" y="70" width="18" height="10" fill="${BLUE}" fill-opacity=".9" stroke="#fff" stroke-width=".8"/>
+      <path d="M236 122 L246 104 H410 L404 122Z" fill="url(#hnavy)"/>
+      <path d="M246 110 H410" stroke="${BLUE}" stroke-width="1.6"/>
+      <path d="M384 104 V80 H404 V104Z" fill="#fff" stroke="${NAVY}" stroke-width="1.2"/>
+      <path d="M388 86 H400 M388 91 H400" stroke="${NAVY}" stroke-opacity=".5" stroke-width=".8"/>
+      ${[[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2]]
+        .map(([c, r]) => { const fills = [PALE2, MID, "#fff", BLUE]; const f = fills[(c * 3 + r * 2) % 4]; return `<rect x="${254 + c * 21}" y="${92 - r * 11}" width="20" height="10.5" fill="${f}" stroke="${NAVY}" stroke-opacity=".55" stroke-width=".7"/><path d="M${258 + c * 21} ${94 - r * 11} v6.5 M${262 + c * 21} ${94 - r * 11} v6.5 M${266 + c * 21} ${94 - r * 11} v6.5 M${270 + c * 21} ${94 - r * 11} v6.5" stroke="${NAVY}" stroke-opacity=".18" stroke-width=".6"/>`; }).join("")}`),
 
+    /* Transmission line receding into the distance, with wind turbines on the ridge */
     power: wrap(`
-      <circle cx="250" cy="34" r="14" fill="${C.white}" opacity=".8"/>
-      ${hills}
-      <g stroke="${C.deep}" stroke-width="2" fill="none" opacity=".7">
-        <path d="M352 128 L366 40 L380 128 M356 104 H376 M359 84 H373 M362 64 H370 M356 104 L373 84 M376 104 L359 84 M359 84 L370 64 M373 84 L362 64"/>
-        <path d="M346 56 H386 M350 72 H382"/>
-      </g>
-      <path d="M200 74 Q273 92 346 56 M200 88 Q275 104 350 72" stroke="${C.deep}" stroke-width="1.2" fill="none" opacity=".45"/>
-      <path d="M386 56 Q404 62 420 58 M382 72 Q402 78 420 74" stroke="${C.deep}" stroke-width="1.2" fill="none" opacity=".45"/>
-      <g transform="translate(300 52)"><path d="M-1.5 0 H1.5 L3 66 H-3Z" fill="${C.white}"/><circle r="3.5" fill="${C.white}"/>
-        <g fill="${C.white}" stroke="${C.near}" stroke-width=".8"><path d="M0 0 L-3 -30 L1 -30Z"/><path d="M0 0 L27 12 L25 15Z"/><path d="M0 0 L-25 17 L-26 14Z"/></g></g>
-      ${[[200, 116], [234, 116], [268, 116]].map(([x, y]) => `<path d="M${x} ${y} L${x + 30} ${y} L${x + 24} ${y + 16} L${x - 6} ${y + 16}Z" fill="${C.brand}" stroke="${C.white}" stroke-width="1.2"/><path d="M${x + 12} ${y} L${x + 7} ${y + 16} M${x - 3} ${y + 8} H${x + 27}" stroke="${C.white}" stroke-width=".8"/><rect x="${x + 10}" y="${y + 16}" width="2.5" height="8" fill="${C.deep}" opacity=".5"/>`).join("")}
-      <path d="M226 26 L218 42 H226 L220 56 L236 36 H228 L234 26Z" fill="${C.brand}" opacity=".85"/>`),
+      <path d="M150 118 C230 108 300 104 420 100" ${thin}/>
+      ${[[184, 106, 14], [206, 103, 17]].map(([x, y, L]) => `<path d="M${x - 1} ${y} L${x} ${y - 36} L${x + 1} ${y}" fill="${NAVY}" fill-opacity=".75"/><g transform="translate(${x} ${y - 36})">${[-90, 30, 150].map((a) => `<path d="M0 0 L${(L * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(L * Math.sin((a * Math.PI) / 180)).toFixed(1)}" stroke="${NAVY}" stroke-width="1.6" stroke-linecap="round"/>`).join("")}<circle r="1.8" fill="${BLUE}"/></g>`).join("")}
+      ${lattice(256, 112, 78, 8, 3)}
+      <path d="M244 82 H268" ${line} stroke-width="1"/>
+      ${lattice(312, 120, 58, 14, 4)}
+      <path d="M290 64 H334" ${line}/>
+      ${lattice(384, 134, 26, 24, 6)}
+      <path d="M346 36 H422" ${line}/>
+      ${[["244 82", "290 64"], ["268 82", "334 64"], ["290 64", "346 36"], ["334 64", "422 36"]]
+        .map(([a, b]) => { const [x1, y1] = a.split(" ").map(Number), [x2, y2] = b.split(" ").map(Number); return `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + 7} ${x2} ${y2}" stroke="${BLUE}" stroke-width="1.1" fill="none"/>`; }).join("")}
+      ${[[346, 36], [422, 36], [290, 64], [334, 64], [244, 82], [268, 82]].map(([x, y]) => `<path d="M${x} ${y} v4" stroke="${NAVY}" stroke-width="1.3"/>`).join("")}`),
 
+    /* Lattice telecom mast with panel antennas, microwave dish, signal rings and a network mesh */
     telecommunications: wrap(`
-      <path d="M150 150 C220 132 300 126 420 122 V150Z" fill="${C.far}"/>
-      ${[[190, 104, 22, 46], [216, 88, 18, 62], [238, 112, 24, 38], [266, 96, 20, 54], [394, 100, 26, 50], [420, 90, 20, 60]]
-        .map(([x, y, w, hgt]) => `<rect x="${x}" y="${y}" width="${w}" height="${hgt}" fill="${C.near}"/>${Array.from({ length: Math.floor(hgt / 12) }, (_, r) => `<rect x="${x + 4}" y="${y + 6 + r * 12}" width="${w - 8}" height="4" fill="${C.white}" opacity=".6"/>`).join("")}`).join("")}
-      <g stroke="${C.deep}" stroke-width="2" fill="none" opacity=".75">
-        <path d="M320 140 L338 40 L356 140 M325 116 H351 M329 94 H347 M333 72 H343 M325 116 L347 94 M351 116 L329 94 M329 94 L343 72 M347 94 L333 72"/>
-        <path d="M338 40 V22"/>
-      </g>
-      <rect x="326" y="52" width="6" height="14" rx="1.5" fill="${C.brand}"/><rect x="344" y="52" width="6" height="14" rx="1.5" fill="${C.brand}"/>
-      <circle cx="338" cy="22" r="3.5" fill="${C.brand}"/>
-      <g stroke="${C.brand}" stroke-width="2.4" fill="none" stroke-linecap="round">
-        <path d="M352 12 A18 18 0 0 1 352 32" opacity=".9"/><path d="M360 6 A26 26 0 0 1 360 38" opacity=".65"/><path d="M368 0 A34 34 0 0 1 368 44" opacity=".4"/>
-        <path d="M324 12 A18 18 0 0 0 324 32" opacity=".9"/><path d="M316 6 A26 26 0 0 0 316 38" opacity=".65"/><path d="M308 0 A34 34 0 0 0 308 44" opacity=".4"/>
-      </g>
-      <g transform="translate(260 40) rotate(-20)"><rect x="-14" y="-4" width="10" height="8" fill="${C.brand}"/><rect x="4" y="-4" width="10" height="8" fill="${C.brand}"/><rect x="-4" y="-6" width="8" height="12" rx="2" fill="${C.deep}" opacity=".7"/></g>`),
+      ${(() => {
+        const n = [[170, 96], [196, 70], [214, 108], [236, 84], [252, 54], [270, 116], [282, 92]];
+        const e = [[0, 1], [0, 2], [1, 3], [2, 3], [1, 4], [3, 4], [3, 6], [2, 5], [5, 6], [4, 6]];
+        return e.map(([a, b]) => `<path d="M${n[a][0]} ${n[a][1]} L${n[b][0]} ${n[b][1]}" ${thin}/>`).join("") +
+          n.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2.2 : 3}" fill="#fff" stroke="${BLUE}" stroke-width="1.2"/>`).join("");
+      })()}
+      <path d="M150 132 H420" ${thin}/>
+      ${[16, 30, 44, 58].map((r, i) => `<circle cx="352" cy="34" r="${r}" fill="none" stroke="${BLUE}" stroke-width="1.1" stroke-opacity="${0.55 - i * 0.12}"/>`).join("")}
+      ${lattice(352, 132, 34, 22, 6)}
+      <path d="M352 34 V16" ${line}/><circle cx="352" cy="15" r="1.8" fill="${BLUE}"/>
+      ${[[-9, 40], [5, 40]].map(([dx, y]) => `<rect x="${352 + dx}" y="${y}" width="4.5" height="14" rx="1" fill="url(#hnavy)"/>`).join("")}
+      <rect x="341" y="56" width="4" height="11" rx="1" fill="url(#hnavy)"/><rect x="359" y="56" width="4" height="11" rx="1" fill="url(#hnavy)"/>
+      <g transform="translate(372 80)"><path d="M0 -7 A9 9 0 0 1 0 7Z" fill="${PALE}" stroke="${NAVY}" stroke-width="1.2"/><path d="M0 0 H-6" ${line} stroke-width="1"/></g>
+      ${skyline(388, 132, [[10, 22], [12, 34], [9, 16]])}`),
   };
 
   window.PM_HERO_ART = (slug) => ART[slug] || ART["road-transport-highways"];
