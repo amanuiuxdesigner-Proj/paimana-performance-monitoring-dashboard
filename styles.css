@@ -603,6 +603,10 @@ th[aria-sort="ascending"] .pmc-th .ic, th[aria-sort="descending"] .pmc-th .ic { 
 
 .pmc-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
 .pmc-src { font-size: .75rem; color: var(--muted); }
+.pmc-srcwrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pmc-note { display: flex; align-items: flex-start; gap: 6px; font-size: .75rem; color: var(--muted); line-height: 1.5; }
+.pmc-note .ic { width: 13px; height: 13px; flex: none; margin-top: 2px; }
+.pmc-note strong { color: var(--text); font-weight: 600; }
 .pmc-actions { display: flex; gap: 8px; }
 .pmc-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: .8125rem; font-weight: 600; cursor: pointer; min-height: 34px; }
 .pmc-btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand-700); }

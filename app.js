@@ -608,11 +608,23 @@
     loadSeries(s.slug).then((bySector) => {
       if (token !== renderDetail._t) return;
       const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
-      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views });
+      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, note: notesOf(k), noteIcon: icon("note") });
       kfStats.closest(".kf").classList.toggle("kf--solo", !kfStats.children.length);
+      placeSourceNotes(chartRoot, k);
     }, () => { chartRoot.innerHTML = '<div class="pmc-empty">Could not load the data for this indicator. Please try again.</div>'; });
 
     renderNav();
+  }
+
+  const notesOf = (k) => (k.note || "").split(/\s*\|\s*|\n+/).map(norm).filter(Boolean).join(" · ");
+  // When no series is published the chart has no footer: add source (+ notes) ourselves.
+  function placeSourceNotes(chartRoot, k) {
+    if (chartRoot.querySelector(".pmc-src")) return;
+    const note = notesOf(k);
+    const foot = document.createElement("div");
+    foot.className = "pmc-foot";
+    foot.innerHTML = `<div class="pmc-srcwrap"><p class="pmc-src">Source: ${esc(k.source || "—")}${k.period ? " – " + esc(k.period) : ""}</p>${note ? `<p class="pmc-note">${icon("note")}<span><strong>Notes:</strong> ${esc(note)}</span></p>` : ""}</div>`;
+    chartRoot.append(foot);
   }
 
   const seriesCache = {};
@@ -634,7 +646,6 @@
     const paras = (k.description || "").split(/\n\s*\n/).map(norm).filter(Boolean);
     const def = paras[0] || k.hint || "Definition not yet available.";
     const ctx = paras.slice(1);
-    const notes = (k.note || "").split(/\s*\|\s*|\n+/).map(norm).filter(Boolean);
     const box = document.getElementById("aboutInd");
     box.innerHTML = `
       <div class="info-cards${ctx.length ? "" : " info-cards--one"}">
@@ -647,7 +658,7 @@
           <div><h3>Significance</h3><div class="clamp" id="ctxText">${ctx.map((p) => `<p>${esc(p)}</p>`).join("")}</div><button class="linkbtn" type="button" data-more="ctxText" aria-expanded="false" aria-controls="ctxText">Read more</button></div>
         </article>` : ""}
       </div>
-      ${notes.length ? `<p class="info-notes">${icon("note")}<span><strong>Notes:</strong> ${notes.map(esc).join(" · ")}</span></p>` : ""}`;
+`;
     box.querySelectorAll("[data-more]").forEach((more) => {
       const t = box.querySelector("#" + more.dataset.more);
       if (t.scrollHeight <= t.clientHeight + 2) return more.remove();

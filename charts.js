@@ -308,6 +308,16 @@
 
     function M() { return sets[setIdx]; }
 
+    // Source line, with notes (e.g. "As on 30-09-2026") directly underneath.
+    function srcBlock(text) {
+      const src = h("p", { class: "pmc-src", text });
+      if (!opts.note) return src;
+      const note = h("p", { class: "pmc-note" });
+      note.innerHTML = (opts.noteIcon || "") + "<span><strong>Notes:</strong> </span>";
+      note.lastChild.append(document.createTextNode(opts.note));
+      return h("div", { class: "pmc-srcwrap" }, [src, note]);
+    }
+
     function render() {
       const m = M();
       head.innerHTML = ""; bar.innerHTML = ""; statsEl.innerHTML = ""; if (viewsEl) viewsEl.innerHTML = ""; body.innerHTML = ""; legendEl.innerHTML = ""; foot.innerHTML = "";
@@ -388,7 +398,7 @@
       // footer
       const constTxt = m.constDims.map((d) => `${d.name}: ${d.values[0]}`).join(" · ");
       foot.append(
-        h("p", { class: "pmc-src", text: `Source: ${opts.source || "—"}${constTxt ? " · " + constTxt : ""}${!m.additive && m.filters.some((f) => f.value === "__all") ? "" : ""}` }),
+        srcBlock(`Source: ${opts.source || "—"}${constTxt ? " · " + constTxt : ""}`),
         h("div", { class: "pmc-actions" }, [
           h("button", { type: "button", class: "pmc-btn", onclick: () => downloadCSV(m, data, opts.kpi) }, [h("span", { html: I.download }), h("span", { text: "Download CSV" })]),
         ])
@@ -475,7 +485,7 @@
       input.addEventListener("input", () => { st.q = input.value; st.page = 0; draw(); });
       draw();
       foot.append(
-        h("p", { class: "pmc-src", text: `Source: ${opts.source || "—"} · ${nf0.format(m.rows.length)} records` }),
+        srcBlock(`Source: ${opts.source || "—"} · ${nf0.format(m.rows.length)} records`),
         h("div", { class: "pmc-actions" }, [h("button", { type: "button", class: "pmc-btn", onclick: () => downloadRaw(m, opts.kpi) }, [h("span", { html: I.download }), h("span", { text: "Download CSV" })])])
       );
     }
