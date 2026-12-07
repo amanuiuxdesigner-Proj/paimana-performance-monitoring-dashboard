@@ -577,13 +577,20 @@
     // Key Figures: headline value (with unit) + the chart engine's summary tiles
     const unitM = /\(([^()]*)\)\s*$/.exec(k.name);
     const unit = unitM && !/^(number|nos?\.?|no\.)$/i.test(unitM[1].trim()) ? unitM[1].trim() : "";
-    const withUnit = (n) => (!unit ? n : unit === "%" ? n + "%" : /lakh|crore|million|billion|thousand/i.test(unit) && !/₹/.test(unit) ? `${n} ${unit}` : /^₹/.test(unit) ? `${n} <small>${esc(unit)}</small>` : `${n} <small>${esc(unit)}</small>`);
     const kfHead = document.getElementById("kfHead");
+    const heroMeta = `<div class="kf-hero__meta">${k.period ? `<span class="kf-pill">${esc(k.period)}</span>` : ""}${pv.changes.map((t) => trendHTML(t)).join("")}</div>`;
     if (pv.mode === "single") {
+      // Number on one line (scales with the card); the unit sits on its own line so long units never overflow.
+      const pctUnit = unit === "%";
       kfHead.innerHTML = `<div class="kf-hero" style="${dimStyle(dim)}">
         <span class="kf-hero__icon">${icon(dim.icon)}</span>
-        <div><div class="kf-hero__num tnum">${withUnit(esc(pv.num))}</div>
-        <div class="kf-hero__meta">${k.period ? `<span class="kf-pill">${esc(k.period)}</span>` : ""}${pv.changes.map((t) => trendHTML(t)).join("")}</div></div></div>`;
+        <div class="kf-hero__body"><div class="kf-hero__num tnum" title="${esc(pv.num)}${pctUnit ? "%" : unit ? " " + esc(unit) : ""}">${esc(pv.num)}${pctUnit ? "%" : ""}</div>
+        ${unit && !pctUnit ? `<div class="kf-hero__unit">${esc(unit)}</div>` : ""}
+        ${heroMeta}</div></div>`;
+    } else if (pv.mode === "raw") {
+      kfHead.innerHTML = `<div class="kf-hero" style="${dimStyle(dim)}">
+        <span class="kf-hero__icon">${icon(dim.icon)}</span>
+        <div class="kf-hero__body"><div class="kf-hero__raw">${esc(pv.text)}</div>${heroMeta}</div></div>`;
     } else {
       kfHead.innerHTML = valueHTML;
     }
@@ -598,7 +605,9 @@
       if (token !== renderDetail._t) return;
       const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
       window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, note: notesOf(k), noteIcon: icon("note") });
-      kfStats.closest(".kf").classList.toggle("kf--solo", !kfStats.children.length);
+      const kf = kfStats.closest(".kf");
+      kf.classList.toggle("kf--solo", !kfStats.children.length);
+      kf.classList.toggle("kf--wide", pv.mode === "multi" && pv.parts.length >= 3);
       placeSourceNotes(chartRoot, k);
     }, () => { chartRoot.innerHTML = '<div class="pmc-empty">Could not load the data for this indicator. Please try again.</div>'; });
 
