@@ -565,7 +565,6 @@
         <div class="value-block__meta"><span>This indicator is reported as a table or distribution rather than a single headline figure.</span></div></div></div>`;
     }
 
-    const meta = SECTOR_META[s.slug] || {};
     const det = document.getElementById("detail");
     det.innerHTML = `
       <div class="ind-hero__text">
@@ -573,17 +572,7 @@
         <h2 class="ind-hero__title">${esc(k.name)}</h2>
         ${k.period ? `<span class="chip chip--period">${icon("calendar")}${esc(k.period)}</span>` : ""}
       </div>
-      <div class="ind-hero__art" aria-hidden="true">
-        <svg viewBox="0 0 420 150" preserveAspectRatio="xMaxYMax slice">
-          <defs><linearGradient id="heroSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0F9FF" stop-opacity="0"/><stop offset="1" stop-color="#BAE6FD"/></linearGradient></defs>
-          <rect width="420" height="150" fill="url(#heroSky)"/>
-          <path d="M120 150 C190 70 250 60 300 85 S390 40 420 30 V150Z" fill="#93C5FD" opacity=".45"/>
-          <path d="M60 150 C150 110 230 100 300 120 S390 105 420 95 V150Z" fill="#60A5FA" opacity=".35"/>
-          <path d="M210 150 C260 120 320 112 420 108" stroke="#fff" stroke-width="10" fill="none" opacity=".75"/>
-          <path d="M215 150 C262 122 320 114 420 110" stroke="#0D98D5" stroke-width="2" stroke-dasharray="10 8" fill="none" opacity=".45"/>
-        </svg>
-        <span class="ind-hero__icon">${icon(meta.icon)}</span>
-      </div>`;
+      <div class="ind-hero__art" aria-hidden="true">${window.PM_HERO_ART ? window.PM_HERO_ART(s.slug) : ""}</div>`;
 
     // Key Figures: headline value (with unit) + the chart engine's summary tiles
     const unitM = /\(([^()]*)\)\s*$/.exec(k.name);
