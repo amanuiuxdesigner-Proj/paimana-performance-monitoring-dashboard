@@ -113,24 +113,55 @@
   }
 
   /** Parse value into single / multi / raw */
+  // Split on "/" (or " and ") only at bracket depth 0, so "Chandigarh (5/5)" stays whole.
+  function splitTop(v, sepRe) {
+    const out = []; let depth = 0, cur = "";
+    for (let i = 0; i < v.length; i++) {
+      const ch = v[i];
+      if (ch === "(") depth++;
+      else if (ch === ")") depth = Math.max(0, depth - 1);
+      if (depth === 0) { const m = v.slice(i).match(sepRe); if (m && m.index === 0) { out.push(cur); cur = ""; i += m[0].length - 1; continue; } }
+      cur += ch;
+    }
+    out.push(cur);
+    return out.map(norm).filter(Boolean);
+  }
+  // A value part: a number, optionally followed by a label in (possibly nested) brackets.
+  const PART = /^(\d[\d,.:]*%?(?:,\s\d[\d.]*%?)?)\s*(?:\((.*)\))?$/;
+  function partOf(p) {
+    const m = p.match(PART);
+    if (!m) return null;
+    if (m[2] != null) { let d = 0; for (const ch of m[2]) { d += ch === "(" ? 1 : ch === ")" ? -1 : 0; if (d < 0) return null; } if (d) return null; }
+    return { num: m[1], label: m[2] ? norm(m[2]) : "" };
+  }
+
+  /** Parse value into single / multi / raw */
   function parseValue(k) {
-    const v = norm(k.value);
+    let v = norm(k.value);
     const changes = parseChange(k.change, k.name);
     if (isEmpty(v)) return { mode: "empty", changes };
-    const PART = /^(\d[\d,.:]*%?)\s*(?:\(([^()]*)\))?$/;
-    const pieces = v.split(/\s*\/\s*/);
-    const parsed = pieces.map((p) => p.match(PART));
+    // leading context such as "New Delhi: 95.20 (Diesel) / 102.12 (Petrol)"
+    let caption = "";
+    const pre = v.match(/^([A-Za-z][^:\d()]{1,40}):\s*(?=\d)/);
+    if (pre) { caption = norm(pre[1]); v = v.slice(pre[0].length); }
+    let pieces = splitTop(v, /^\s*\/\s*/);
+    let parsed = pieces.map(partOf);
+    if (!parsed.every(Boolean)) { pieces = splitTop(v, /^\s+and\s+/i); parsed = pieces.map(partOf); }
     if (parsed.every(Boolean)) {
-      let labels = parsed.map((m) => (m[2] ? norm(m[2]) : ""));
+      let labels = parsed.map((m) => m.label);
       if (pieces.length > 1 && labels.some((l) => !l)) {
-        const nameParts = k.name.replace(/\([^)]*\)\s*$/, "").split(/\s*\/\s*/);
-        labels = labels.map((l, i) => l || (nameParts.length === pieces.length ? nameParts[i].trim() : `Value ${i + 1}`));
+        // take labels from the indicator name, e.g. "Airport Revenue: Total and Non-Aeronautical" / "Peak Demand / Peak Met"
+        const base = k.name.replace(/\([^)]*\)\s*$/, "").trim();
+        const tail = base.includes(":") ? base.split(":").pop() : base;
+        let nameParts = tail.split(/\s*\/\s*/);
+        if (nameParts.length !== pieces.length) nameParts = tail.split(/\s+and\s+|\s*&\s*/i);
+        labels = labels.map((l, i) => l || (nameParts.length === pieces.length ? norm(nameParts[i]) : `Value ${i + 1}`));
       }
-      const parts = parsed.map((m, i) => ({ num: m[1], label: labels[i], change: changes.length === pieces.length ? changes[i] : i === 0 && pieces.length === 1 ? changes[0] : null }));
-      if (parts.length === 1) return { mode: "single", num: parts[0].num, label: parts[0].label, changes };
-      return { mode: "multi", parts, changes };
+      const parts = parsed.map((m, i) => ({ num: m.num, label: labels[i], change: changes.length === pieces.length ? changes[i] : i === 0 && pieces.length === 1 ? changes[0] : null }));
+      if (parts.length === 1) return { mode: "single", num: parts[0].num, label: parts[0].label || caption, changes };
+      return { mode: "multi", parts, changes, caption };
     }
-    return { mode: "raw", text: v, changes };
+    return { mode: "raw", text: norm(k.value), changes };
   }
 
   function shortValue(k) {
@@ -404,9 +435,9 @@
           <section class="panel ind-page" aria-live="polite">
             <header class="ind-hero" id="detail" tabindex="-1"></header>
             <div class="ind-info" id="aboutInd"></div>
-            <section class="sub-panel kf" aria-labelledby="kfTitle">
+            <section class="sub-panel kf kf--solo" aria-labelledby="kfTitle">
               <h3 class="sub-panel__h" id="kfTitle">${icon("bars")} Key Figures</h3>
-              <div class="kf__grid"><div class="kf__head" id="kfHead"></div><div class="kf__stats" id="kfStats"></div></div>
+              <div class="kf__grid"><div class="kf__head" id="kfHead"></div><div class="kf__stats" id="kfStats" hidden><!-- summary tiles hidden for now: remove "hidden" and the kf--solo line below to restore --></div></div>
             </section>
             <section class="sub-panel ta" aria-labelledby="taTitle">
               <div class="ta__head"><h3 class="sub-panel__h" id="taTitle">${icon("line")} Trend Analysis</h3><div class="ta__views" id="taViews"></div></div>
@@ -550,7 +581,7 @@
           <div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}${pv.label ? `<span>${esc(pv.label)}</span>` : ""}</div>
         </div></div>`;
     } else if (pv.mode === "multi") {
-      valueHTML = `<div class="value-parts">${pv.parts
+      valueHTML = `${pv.caption ? `<p class="value-caption">${icon("building")}${esc(pv.caption)}</p>` : ""}<div class="value-parts">${pv.parts
         .map((p) => `<div class="vpart"><p class="vpart__label">${esc(p.label)}</p><p class="vpart__num tnum">${esc(p.num)}</p>${p.change ? trendHTML(p.change, p.label) : ""}</div>`)
         .join("")}</div>${pv.changes.length && !pv.parts.some((p) => p.change) ? `<div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}</div>` : ""}`;
     } else if (pv.mode === "raw") {
@@ -606,7 +637,7 @@
       const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
       window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, note: notesOf(k), noteIcon: icon("note") });
       const kf = kfStats.closest(".kf");
-      kf.classList.toggle("kf--solo", !kfStats.children.length);
+      kf.classList.add("kf--solo"); // only the main value card is shown for now
       kf.classList.toggle("kf--wide", pv.mode === "multi" && pv.parts.length >= 3);
       placeSourceNotes(chartRoot, k);
     }, () => { chartRoot.innerHTML = '<div class="pmc-empty">Could not load the data for this indicator. Please try again.</div>'; });
