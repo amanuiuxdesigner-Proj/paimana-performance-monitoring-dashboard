@@ -266,6 +266,9 @@
   /* ---------------------------------------------------------- mount */
   function mount(root, opts) {
     root.innerHTML = "";
+    // Optional external slots: summary tiles (Key Figures) and the view toggle (panel header).
+    if (opts.statsRoot) opts.statsRoot.innerHTML = "";
+    if (opts.viewsRoot) opts.viewsRoot.innerHTML = "";
     POL = opts.polarity == null ? 1 : opts.polarity;
     const sets = [];
     (opts.sets || []).forEach((raw) => {
@@ -294,17 +297,20 @@
 
     const head = h("div", { class: "pmc-head" });
     const bar = h("div", { class: "pmc-bar" });
-    const statsEl = h("div", { class: "pmc-stats" });
+    const statsEl = opts.statsRoot || h("div", { class: "pmc-stats" });
+    const viewsEl = opts.viewsRoot || null;
     const body = h("div", { class: "pmc-body" });
     const legendEl = h("div", { class: "pmc-legend", role: "group", "aria-label": "Series" });
     const foot = h("div", { class: "pmc-foot" });
-    root.append(head, bar, statsEl, body, legendEl, foot);
+    root.append(head, bar);
+    if (!opts.statsRoot) root.append(statsEl);
+    root.append(body, legendEl, foot);
 
     function M() { return sets[setIdx]; }
 
     function render() {
       const m = M();
-      head.innerHTML = ""; bar.innerHTML = ""; statsEl.innerHTML = ""; body.innerHTML = ""; legendEl.innerHTML = ""; foot.innerHTML = "";
+      head.innerHTML = ""; bar.innerHTML = ""; statsEl.innerHTML = ""; if (viewsEl) viewsEl.innerHTML = ""; body.innerHTML = ""; legendEl.innerHTML = ""; foot.innerHTML = "";
       // dataset switch
       if (sets.length > 1) {
         const sw = h("div", { class: "pmc-seg pmc-seg--sm", role: "group", "aria-label": "Dataset" });
@@ -340,7 +346,7 @@
 
       const seg = h("div", { class: "pmc-seg", role: "group", "aria-label": "Chart type" });
       views.forEach(([k, label, ic]) => seg.append(h("button", { type: "button", "aria-pressed": String(st.view === k), onclick: () => { st.view = k; render(); } }, [h("span", { html: ic }), h("span", { text: label })])));
-      bar.append(seg);
+      (viewsEl || bar).append(seg);
 
       // filters
       const fl = h("div", { class: "pmc-filters" });
@@ -416,11 +422,11 @@
       const ch = pct(lv, pv);
       const span = m.x.kind === "year" ? pts.length - 1 : 0;
       const cagr = span >= 3 && fv > 0 && lv > 0 ? (Math.pow(lv / fv, 1 / span) - 1) * 100 : null;
-      const tile = (k, v, sub) => h("div", { class: "pmc-stat" }, [h("span", { class: "pmc-stat__k", text: k }), h("strong", { class: "pmc-stat__v", text: v }), sub ? h("span", { class: "pmc-stat__s", text: sub }) : null]);
+      const tile = (k, v, sub, tone) => h("div", { class: "pmc-stat" + (tone ? " pmc-stat--" + tone : "") }, [h("span", { class: "pmc-stat__k", text: k }), h("strong", { class: "pmc-stat__v", text: v }), sub ? h("span", { class: "pmc-stat__s", text: sub }) : null]);
       [
-        h("p", { class: "pmc-stats__lbl", text: label }),
-        tile(`Latest · ${m.x.label(last)}`, fmt(lv)),
-        tile(`vs ${m.x.label(prev)}`, ch == null ? "—" : `${ch >= 0 ? "+" : "−"}${nf2.format(Math.abs(ch))}%`, fmt(pv)),
+        opts.statsRoot ? null : h("p", { class: "pmc-stats__lbl", text: label }),
+        tile(`Latest (${m.x.label(last)})`, fmt(lv), opts.statsRoot ? label : null),
+        tile(`Change (vs ${m.x.label(prev)})`, ch == null ? "—" : `${ch >= 0 ? "+" : "−"}${nf2.format(Math.abs(ch))}%`, fmt(pv), ch == null || ch === 0 || POL === 0 ? null : (ch > 0) === (POL > 0) ? "up" : "down"),
         tile("Highest", fmt(s0.values.get(peakK)), m.x.label(peakK)),
         cagr != null ? tile(`Avg. annual growth`, `${cagr >= 0 ? "+" : "−"}${nf2.format(Math.abs(cagr))}%`, `${m.x.label(first)} → ${m.x.label(last)}`) : null,
       ].forEach((el) => el && statsEl.append(el));
@@ -428,7 +434,7 @@
 
     function renderRegister(m) {
       const cols = m.cols;
-      bar.append(h("div", { class: "pmc-seg", role: "group", "aria-label": "Chart type" }, [h("button", { type: "button", "aria-pressed": "true" }, [h("span", { html: I.table }), h("span", { text: "Table" })])]));
+      (viewsEl || bar).append(h("div", { class: "pmc-seg", role: "group", "aria-label": "Chart type" }, [h("button", { type: "button", "aria-pressed": "true" }, [h("span", { html: I.table }), h("span", { text: "Table" })])]));
       const search = h("div", { class: "pmc-search" }, [h("span", { html: I.search }), h("input", { type: "search", placeholder: "Search rows…", "aria-label": "Search table rows", value: st.q })]);
       bar.append(search);
       const input = search.querySelector("input");

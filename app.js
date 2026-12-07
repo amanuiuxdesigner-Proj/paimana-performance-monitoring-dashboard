@@ -40,6 +40,8 @@
     chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
     target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
     grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    bars: '<path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M12 17V9"/><path d="M16 17v-6"/><path d="M20 17V7"/>',
+    line: '<path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-6"/>',
     note: '<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z"/>',
   };
   const icon = (name, cls) => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || P.chart}</svg>`;
@@ -399,12 +401,19 @@
             <div class="ind-list__body" id="indBody"></div>
             <div class="ind-list__foot" id="listNav"></div>
           </aside>
-          <section class="detail" id="detail" aria-live="polite" tabindex="-1"></section>
-          <div class="dash-main">
-            <div id="vizSlot"></div>
+          <section class="panel ind-page" aria-live="polite">
+            <header class="ind-hero" id="detail" tabindex="-1"></header>
+            <div class="ind-info" id="aboutInd"></div>
+            <section class="sub-panel kf" aria-labelledby="kfTitle">
+              <h3 class="sub-panel__h" id="kfTitle">${icon("bars")} Key Figures</h3>
+              <div class="kf__grid"><div class="kf__head" id="kfHead"></div><div class="kf__stats" id="kfStats"></div></div>
+            </section>
+            <section class="sub-panel ta" aria-labelledby="taTitle">
+              <div class="ta__head"><h3 class="sub-panel__h" id="taTitle">${icon("line")} Trend Analysis</h3><div class="ta__views" id="taViews"></div></div>
+              <div class="viz__body" id="chartRoot"><div class="pmc-loading">Loading data…</div></div>
+            </section>
             <div id="navSlot"></div>
-          </div>
-          <aside class="panel about-ind" id="aboutInd" aria-labelledby="aboutTitle"></aside>
+          </section>
         </div>
       </div>`;
 
@@ -556,44 +565,54 @@
         <div class="value-block__meta"><span>This indicator is reported as a table or distribution rather than a single headline figure.</span></div></div></div>`;
     }
 
+    const meta = SECTOR_META[s.slug] || {};
     const det = document.getElementById("detail");
-    const vizSlot = document.getElementById("vizSlot");
     det.innerHTML = `
-      <div class="panel detail__card">
-        <div class="detail__top">
-          <div>
-            <h2 class="detail__title">${esc(k.name)}</h2>
-            <div class="detail__chips">
-              <span class="chip" style="color:var(${dim.c});background:var(${dim.c}-bg)">${icon(dim.icon)}${esc(k._dimName)}</span>
-              ${k.period ? `<span class="chip">${icon("calendar")}${esc(k.period)}</span>` : ""}
-            </div>
-          </div>
-          <div class="detail__actions" hidden><!-- Share / Print hidden for now: remove "hidden" to restore -->
-            <button class="btn" type="button" id="copyLink" aria-label="Copy link to this indicator">${icon("link")}<span>Share</span></button>
-            <button class="btn" type="button" id="printBtn" aria-label="Print this indicator">${icon("printer")}</button>
-          </div>
-        </div>
-        ${k.hint && norm(k.hint).toLowerCase() !== norm(k.name).toLowerCase() && !norm(k.description).toLowerCase().includes(norm(k.hint).toLowerCase().slice(0, 50)) ? `<p class="detail__hint" hidden>${esc(k.hint)}</p>` : ""}
-        ${valueHTML}
+      <div class="ind-hero__text">
+        <span class="chip chip--dim" style="color:var(${dim.c});background:var(${dim.c}-bg)">${icon(dim.icon)}${esc(k._dimName)}</span>
+        <h2 class="ind-hero__title">${esc(k.name)}</h2>
+        ${k.period ? `<span class="chip chip--period">${icon("calendar")}${esc(k.period)}</span>` : ""}
+      </div>
+      <div class="ind-hero__art" aria-hidden="true">
+        <svg viewBox="0 0 420 150" preserveAspectRatio="xMaxYMax slice">
+          <defs><linearGradient id="heroSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0F9FF" stop-opacity="0"/><stop offset="1" stop-color="#BAE6FD"/></linearGradient></defs>
+          <rect width="420" height="150" fill="url(#heroSky)"/>
+          <path d="M120 150 C190 70 250 60 300 85 S390 40 420 30 V150Z" fill="#93C5FD" opacity=".45"/>
+          <path d="M60 150 C150 110 230 100 300 120 S390 105 420 95 V150Z" fill="#60A5FA" opacity=".35"/>
+          <path d="M210 150 C260 120 320 112 420 108" stroke="#fff" stroke-width="10" fill="none" opacity=".75"/>
+          <path d="M215 150 C262 122 320 114 420 110" stroke="#0D98D5" stroke-width="2" stroke-dasharray="10 8" fill="none" opacity=".45"/>
+        </svg>
+        <span class="ind-hero__icon">${icon(meta.icon)}</span>
       </div>`;
 
-    vizSlot.innerHTML = `<section class="panel viz" aria-labelledby="vizTitle">
-        <div class="viz__head">
-          <div><h3 id="vizTitle">Trend &amp; breakdown</h3><p>Hover or use arrow keys on the chart to read values. Switch views, filter, or download the data.</p></div>
-        </div>
-        <div class="viz__body" id="chartRoot"><div class="pmc-loading">Loading data…</div></div>
-      </section>`;
-    const chartRoot = vizSlot.querySelector("#chartRoot");
+    // Key Figures: headline value (with unit) + the chart engine's summary tiles
+    const unitM = /\(([^()]*)\)\s*$/.exec(k.name);
+    const unit = unitM && !/^(number|nos?\.?|no\.)$/i.test(unitM[1].trim()) ? unitM[1].trim() : "";
+    const withUnit = (n) => (!unit ? n : unit === "%" ? n + "%" : /lakh|crore|million|billion|thousand/i.test(unit) && !/₹/.test(unit) ? `${n} ${unit}` : /^₹/.test(unit) ? `${n} <small>${esc(unit)}</small>` : `${n} <small>${esc(unit)}</small>`);
+    const kfHead = document.getElementById("kfHead");
+    if (pv.mode === "single") {
+      kfHead.innerHTML = `<div class="kf-hero" style="${dimStyle(dim)}">
+        <span class="kf-hero__icon">${icon(dim.icon)}</span>
+        <div><div class="kf-hero__num tnum">${withUnit(esc(pv.num))}</div>
+        <div class="kf-hero__meta">${k.period ? `<span class="kf-pill">${esc(k.period)}</span>` : ""}${pv.changes.map((t) => trendHTML(t)).join("")}</div></div></div>`;
+    } else {
+      kfHead.innerHTML = valueHTML;
+    }
+
+    const chartRoot = document.getElementById("chartRoot");
+    const kfStats = document.getElementById("kfStats");
+    const views = document.getElementById("taViews");
+    chartRoot.innerHTML = '<div class="pmc-loading">Loading data…</div>';
+    kfStats.innerHTML = ""; views.innerHTML = "";
     const token = (renderDetail._t = (renderDetail._t || 0) + 1);
     loadSeries(s.slug).then((bySector) => {
       if (token !== renderDetail._t) return;
       const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
-      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " · " + k.period : "") });
+      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views });
+      kfStats.closest(".kf").classList.toggle("kf--solo", !kfStats.children.length);
     }, () => { chartRoot.innerHTML = '<div class="pmc-empty">Could not load the data for this indicator. Please try again.</div>'; });
 
     renderNav();
-    det.querySelector("#copyLink").addEventListener("click", copyLink);
-    det.querySelector("#printBtn").addEventListener("click", () => window.print());
   }
 
   const seriesCache = {};
@@ -618,18 +637,22 @@
     const notes = (k.note || "").split(/\s*\|\s*|\n+/).map(norm).filter(Boolean);
     const box = document.getElementById("aboutInd");
     box.innerHTML = `
-      <h2 id="aboutTitle">${icon("info")} About this indicator</h2>
-      <div class="ai-row">${icon("file")}<div><h3>Definition</h3><p>${esc(def)}</p></div></div>
-      ${ctx.length ? `<div class="ai-row">${icon("target")}<div><h3>Why it matters</h3><div class="clamp" id="ctxText">${ctx.map((p) => `<p>${esc(p)}</p>`).join("")}</div><button class="linkbtn" type="button" id="ctxMore" aria-expanded="false" aria-controls="ctxText">Read more</button></div></div>` : ""}
-      <div class="ai-row">${icon("database")}<div><h3>Data source</h3><p>${esc(k.source || "—")}</p></div></div>
-      <div class="ai-row">${icon("calendar")}<div><h3>Reference period</h3><p>${esc(k.period || "—")}</p></div></div>
-      ${notes.length ? `<div class="ai-row">${icon("note")}<div><h3>Notes</h3><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div></div>` : ""}`;
-    const more = box.querySelector("#ctxMore");
-    if (more) {
-      const t = box.querySelector("#ctxText");
-      if (t.scrollHeight <= t.clientHeight + 2) more.remove();
-      else more.addEventListener("click", () => { const open = t.classList.toggle("clamp"); more.textContent = open ? "Read more" : "Show less"; more.setAttribute("aria-expanded", String(!open)); });
-    }
+      <div class="info-cards${ctx.length ? "" : " info-cards--one"}">
+        <article class="info-card info-card--def">
+          <span class="info-card__icon">${icon("file")}</span>
+          <div><h3>Definition</h3><div class="clamp" id="defText"><p>${esc(def)}</p></div><button class="linkbtn" type="button" data-more="defText" aria-expanded="false" aria-controls="defText">Read more</button></div>
+        </article>
+        ${ctx.length ? `<article class="info-card info-card--sig">
+          <span class="info-card__icon">${icon("target")}</span>
+          <div><h3>Significance</h3><div class="clamp" id="ctxText">${ctx.map((p) => `<p>${esc(p)}</p>`).join("")}</div><button class="linkbtn" type="button" data-more="ctxText" aria-expanded="false" aria-controls="ctxText">Read more</button></div>
+        </article>` : ""}
+      </div>
+      ${notes.length ? `<p class="info-notes">${icon("note")}<span><strong>Notes:</strong> ${notes.map(esc).join(" · ")}</span></p>` : ""}`;
+    box.querySelectorAll("[data-more]").forEach((more) => {
+      const t = box.querySelector("#" + more.dataset.more);
+      if (t.scrollHeight <= t.clientHeight + 2) return more.remove();
+      more.addEventListener("click", () => { const closed = t.classList.toggle("clamp"); more.textContent = closed ? "Read more" : "Show less"; more.setAttribute("aria-expanded", String(!closed)); });
+    });
   }
 
   function copyLink() {
