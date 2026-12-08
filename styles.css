@@ -644,3 +644,18 @@ th[aria-sort="ascending"] .pmc-th .ic, th[aria-sort="descending"] .pmc-th .ic { 
 .pmc-rank__row.is-total { background: var(--brand-50); font-weight: 700; }
 .pmc-rank__row.is-total .pmc-rank__bar { background: var(--ink-strong); }
 .sector-grid > * { min-width: 0; }
+
+/* ---------- Sector theme on inner pages: everything follows the sector colour ---------- */
+main[data-sec] [style*="--dc"] { --dc: var(--sec) !important; --dbg: var(--sec-bg) !important; }
+main[data-sec] .chip--dim { color: var(--sec-deep) !important; background: var(--sec-bg) !important; border: 1px solid var(--sec-mid); }
+main[data-sec] .seg button[aria-pressed="true"] { background: var(--sec); color: #fff; }
+main[data-sec] .dim-btn:hover { border-color: var(--sec-mid); }
+main[data-sec] .info-card--def { background: linear-gradient(135deg, var(--sec-bg), #fff); border-color: var(--sec-mid); }
+main[data-sec] .info-card--sig { background: linear-gradient(135deg, #fff, var(--sec-bg)); border-color: var(--sec-mid); }
+main[data-sec] .info-card__icon { color: var(--sec) !important; box-shadow: 0 0 0 1px var(--sec-mid) inset; }
+main[data-sec] .linkbtn, main[data-sec] .crumbs a { color: var(--sec-deep); }
+main[data-sec] .filter:focus-within { border-color: var(--sec); box-shadow: 0 0 0 3px var(--sec-bg); }
+main[data-sec] .list-nav .btn:not(:disabled):hover, main[data-sec] .nav-pair .btn:hover { border-color: var(--sec); color: var(--sec-deep); }
+main[data-sec] .kf-hero, main[data-sec] .kf__head .vpart { border-color: var(--sec-mid); }
+main[data-sec] .ind-page { border-top: 3px solid var(--sec); }
+main[data-sec] .ind-list { border-top: 3px solid var(--sec); }

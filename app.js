@@ -280,7 +280,7 @@
   function renderHome() {
     document.title = "PAIMANA · Infrastructure Performance Monitoring Dashboard";
     renderSectorNav(null);
-    main.removeAttribute("style");
+    main.removeAttribute("style"); delete main.dataset.sec;
     const total = INDEX.length;
     const sources = new Set(INDEX.map((e) => e.k.source.split(",")[0].trim())).size;
 
@@ -388,6 +388,7 @@
   function buildShell(sector, cat) {
     renderSectorNav(sector.slug);
     main.setAttribute("style", secStyle(sector.slug)); // sector colour theme for the whole inner page
+    main.dataset.sec = sector.slug;
     const meta = SECTOR_META[sector.slug] || {};
     const all = kpisOfCat(cat);
     const sources = [...new Set(all.map((k) => k.source))];
@@ -648,7 +649,7 @@
     loadSeries(s.slug).then((bySector) => {
       if (token !== renderDetail._t) return;
       const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
-      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, note: notesOf(k), noteIcon: icon("note") });
+      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, accent: (sectorTheme(s.slug) || {}).ac, note: notesOf(k), noteIcon: icon("note") });
       const kf = kfStats.closest(".kf");
       kf.classList.add("kf--solo"); // only the main value card is shown for now
       kf.classList.toggle("kf--wide", pv.mode === "multi" && pv.parts.length >= 3);

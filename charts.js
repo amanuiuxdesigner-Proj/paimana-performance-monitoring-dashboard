@@ -292,6 +292,14 @@
       root.append(h("div", { class: "pmc-empty", text: "Detailed series for this indicator is not published yet." }));
       return;
     }
+    // Sector accent leads the palette; drop palette hues too close to it so series stay distinct.
+    const PAL = (() => {
+      if (!opts.accent) return PALETTE;
+      const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const a = rgb(opts.accent);
+      const far = PALETTE.filter((c) => { const b = rgb(c); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 110; });
+      return [opts.accent].concat(far).slice(0, 8);
+    })();
     let setIdx = 0;
     const st = { view: null, hidden: new Set(), shown: null, rankX: null, sort: null, page: 0, q: "" };
 
@@ -342,7 +350,7 @@
       const colorOf = new Map(); // color follows entity: index in stable full ordering of *shown* set
       const TOT2 = /^(all india|india|total|all|grand total|overall)$/i;
       const visibleAll = data.series.filter((x) => st.shown.has(x.name)).sort((a, b) => TOT2.test(b.name) - TOT2.test(a.name));
-      visibleAll.forEach((x, i) => colorOf.set(x.name, PALETTE[i % PALETTE.length]));
+      visibleAll.forEach((x, i) => colorOf.set(x.name, PAL[i % PAL.length]));
       const visible = visibleAll.filter((x) => !st.hidden.has(x.name));
 
       // views
