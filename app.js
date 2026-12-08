@@ -649,7 +649,7 @@
     loadSeries(s.slug).then((bySector) => {
       if (token !== renderDetail._t) return;
       const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
-      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, accent: (sectorTheme(s.slug) || {}).ac, note: notesOf(k), noteIcon: icon("note") });
+      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, accent: (sectorTheme(s.slug) || {}).ac, live: ((window.PAIMANA_LAYOUT || {})[s.slug] || {})[`${state.cat.slug}/${k.slug}`], note: notesOf(k), noteIcon: icon("note") });
       const kf = kfStats.closest(".kf");
       kf.classList.add("kf--solo"); // only the main value card is shown for now
       kf.classList.toggle("kf--wide", pv.mode === "multi" && pv.parts.length >= 3);

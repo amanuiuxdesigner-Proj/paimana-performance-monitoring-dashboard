@@ -60,11 +60,16 @@ The Power BI embeds are gone. Each indicator's numbers were read from the same P
 `charts.js` decides how to plot each dataset automatically:
 - **Time on the x-axis wherever possible.** Up to 4 financial years of monthly data are shown as Apr→Mar with one line per year, so years compare directly. Longer monthly data becomes one continuous timeline.
 - **Breakdowns** (by state, airline, port, mode and so on) become the series. Above 8 series, the 6 largest show by default and a "Choose series" picker adds others. "All India" or "Total" always comes first.
-- **Other breakdowns become filters.** When a dataset has more than 3 extra breakdowns, it is really a list, so it gets a searchable, sortable, paginated table.
-- **Never two y-axes.** Measures on very different scales get a "Measure" selector instead.
+- **Lists** (more than 3 extra breakdowns) are shown as a sortable, paginated table.
+
+**Tabs and filters follow the live report exactly.** Each live Power BI report is a set of pages ("Access-Table", "Access-Line", "Access-Bar"), each with its own slicers. `layout.js` records, per indicator:
+- which views the live report has (**Table**, **Line**, **Bar**) in its order, and which one it opens on (usually Table);
+- the slicers on each view, with the live slicer title as the filter label. Slicers are matched to our data by their underlying Power BI field, so a title that differs from the column name (e.g. "Mode of Generation" vs the column "Mode of Genartion") still matches.
+
+No views or filters are added beyond these: there is no Ranking view, no Measure picker (a chart with several measures plots them together, as the live chart does), and list tables have the live slicers instead of a search box. When the live report has several page groups (e.g. Registered Motor Vehicles by Category / Class / Fuel / State), only the group our data was read from is shown.
 
 Views:
-- **Trend** (line), **Columns**, **Ranking** (one period across all states or entities, with change since the previous period) and **Table** (sticky header, sortable columns, Indian number formatting).
+- **Table** (sticky header, sortable columns, Indian number formatting), **Line** and **Bar**, as available on the live report.
 - **Summary tiles:** latest value, change versus the previous period, the highest value, and average annual growth for yearly data. A total is only shown when it reproduces the published headline figure.
 - **Tooltip** on hover, and on keyboard focus with ← → Home End, showing every series at that point and its change. The legend toggles series on and off. Each chart has a written summary for screen readers, and the table view is the full non-visual alternative.
 - **Colours:** a colour-blind-safe categorical palette (max 8 series, never cycled). Green and red follow the indicator's direction, so a fall in losses is green.
@@ -74,6 +79,7 @@ To refresh the data later:
 
 ```bash
 cd redesign/tools && python3 pbi_fetch_all.py && python3 build_series.py
+cd redesign/tools && python3 pbi_layout.py && python3 build_layout.py   # tabs + slicers -> layout.js
 ```
 
 The longer-term fix is for the CMS to serve these series from its own API instead of Power BI. `charts.js` only needs `{cols:[{name,kind}], rows:[[...]]}` per indicator.
