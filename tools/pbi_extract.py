@@ -87,7 +87,7 @@ def run_visual(key,mid,dbname,report_id,vis):
     try:
         rows=decode(call(f"{CL}public/reports/querydata?synchronous=true",key,body))
     except Exception as e:
-        if not where: raise
+        if not where or 'query error' not in str(e): raise  # network errors must not drop the report's filters
         query.pop('Where'); query['From']=query['From'][:len(alias)]
         rows=decode(call(f"{CL}public/reports/querydata?synchronous=true",key,body))
     cols=[{'role':r,'kind':k,'name':name} for r,k,_,name in projs]

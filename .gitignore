@@ -4,3 +4,4 @@ __pycache__/
 tools/series_raw.json
 .env*
 tools/layout*.json
+tools/full_raw*.json

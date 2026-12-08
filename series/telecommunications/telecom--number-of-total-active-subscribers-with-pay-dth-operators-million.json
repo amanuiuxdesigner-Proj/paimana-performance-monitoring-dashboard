@@ -1,0 +1,1 @@
+{"page":"Line","defGroup":0,"groups":[{"label":"Value (million)","page":"Line","sets":[{"cols":[{"name":"Financial Year","kind":"dim","dict":["2021-22","2022-23","2023-24","2024-25","2025-26"]},{"name":"Value (million)","kind":"val"}],"rows":[[0,66.92],[1,65.25],[2,61.97],[3,56.92],[4,49.05]]}],"viewSet":{}}],"read":"2026-12-08"}

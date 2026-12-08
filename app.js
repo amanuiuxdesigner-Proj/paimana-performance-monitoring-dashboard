@@ -455,6 +455,7 @@
             </section>
             <section class="sub-panel ta" aria-labelledby="taTitle">
               <div class="ta__head"><h3 class="sub-panel__h" id="taTitle">${icon("line")} Trend Analysis</h3><div class="ta__views" id="taViews"></div></div>
+              <div class="ta__groups" id="taGroups" role="group" aria-label="Breakdown" hidden></div>
               <div class="viz__body" id="chartRoot"><div class="pmc-loading">Loading data…</div></div>
             </section>
             <div id="navSlot"></div>
@@ -646,14 +647,25 @@
     chartRoot.innerHTML = '<div class="pmc-loading">Loading data…</div>';
     kfStats.innerHTML = ""; views.innerHTML = "";
     const token = (renderDetail._t = (renderDetail._t || 0) + 1);
-    loadSeries(s.slug).then((bySector) => {
+    loadIndicator(s.slug, state.cat.slug, k.slug).then((entry) => {
       if (token !== renderDetail._t) return;
-      const entry = bySector && bySector[`${state.cat.slug}/${k.slug}`];
-      window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: entry ? entry.sets : [], source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, accent: (sectorTheme(s.slug) || {}).ac, live: ((window.PAIMANA_LAYOUT || {})[s.slug] || {})[`${state.cat.slug}/${k.slug}`], note: notesOf(k), noteIcon: icon("note") });
+      const lay = ((window.PAIMANA_LAYOUT || {})[s.slug] || {})[`${state.cat.slug}/${k.slug}`];
+      // page groups of the live report (e.g. Category / Class / Fuel / State), each with its own data and tabs
+      const groups = entry ? entry.groups || [{ label: null, sets: entry.sets || [] }] : [];
+      const lgroups = lay ? lay.groups || [lay] : [];
+      const grpBox = document.getElementById("taGroups");
+      const mountGroup = (gi) => {
+        window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: groups[gi] ? groups[gi].sets : [], viewSet: groups[gi] ? groups[gi].viewSet : null, source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, accent: (sectorTheme(s.slug) || {}).ac, live: lgroups[gi], note: notesOf(k), noteIcon: icon("note") });
+        placeSourceNotes(chartRoot, k);
+        grpBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.g === gi)));
+      };
+      grpBox.hidden = groups.length < 2;
+      grpBox.innerHTML = groups.length < 2 ? "" : groups.map((g, i) => `<button type="button" data-g="${i}" aria-pressed="false">${esc(g.label || "View " + (i + 1))}</button>`).join("");
+      grpBox.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => mountGroup(+b.dataset.g)));
+      mountGroup(Math.min(entry && entry.defGroup ? entry.defGroup : 0, Math.max(0, groups.length - 1)));
       const kf = kfStats.closest(".kf");
       kf.classList.add("kf--solo"); // only the main value card is shown for now
       kf.classList.toggle("kf--wide", pv.mode === "multi" && pv.parts.length >= 3);
-      placeSourceNotes(chartRoot, k);
     }, () => { chartRoot.innerHTML = '<div class="pmc-empty">Could not load the data for this indicator. Please try again.</div>'; });
 
     renderNav();
@@ -671,17 +683,24 @@
   }
 
   const seriesCache = {};
-  function loadSeries(slug) {
-    if (seriesCache[slug]) return seriesCache[slug];
-    seriesCache[slug] = new Promise((resolve, reject) => {
-      if (window.PAIMANA_SERIES && window.PAIMANA_SERIES[slug]) return resolve(window.PAIMANA_SERIES[slug]);
-      const sc = document.createElement("script");
-      sc.src = `series/${slug}.js`;
-      sc.onload = () => resolve((window.PAIMANA_SERIES || {})[slug] || {});
-      sc.onerror = () => { delete seriesCache[slug]; reject(); };
-      document.head.append(sc);
-    });
-    return seriesCache[slug];
+  // One data file per indicator (series/<sector>/<category>--<indicator>.json), loaded when it is opened.
+  // Text columns are dictionary-encoded (col.dict); expand them back into plain rows for charts.js.
+  function loadIndicator(sec, cat, kpi) {
+    const key = `${sec}/${cat}/${kpi}`;
+    if (seriesCache[key]) return seriesCache[key];
+    seriesCache[key] = fetch(`series/${sec}/${cat}--${kpi}.json`)
+      .then((r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(r.status)))
+      .then((entry) => {
+        if (!entry) return null;
+        (entry.groups || []).forEach((g) => (g.sets || []).forEach((st) => {
+          const dicts = st.cols.map((c) => c.dict || null);
+          if (dicts.some(Boolean)) st.rows = st.rows.map((r) => r.map((v, i) => (dicts[i] && v != null ? dicts[i][v] : v)));
+          st.cols.forEach((c) => delete c.dict);
+        }));
+        return entry;
+      })
+      .catch((e) => { delete seriesCache[key]; throw e; });
+    return seriesCache[key];
   }
 
   function renderAbout() {

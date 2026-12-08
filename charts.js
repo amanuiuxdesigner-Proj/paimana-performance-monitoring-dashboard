@@ -100,6 +100,7 @@
   }
 
   /* ---------------------------------------------------------- model */
+  const ALLM = "__ALL__";
   function buildModel(set, kpi) {
     const cols = set.cols;
     const rows = set.rows;
@@ -111,8 +112,17 @@
       return { i, name: cols[i].name, values: vals, card: vals.length, type: classify(cols[i].name, vals) };
     });
 
+    // live slicer fields fetched with the chart: always filtered (default "All" = the report's own total)
+    const slicerDims = cols.map((c, i) => (c.kind === "slicer" ? i : -1)).filter((i) => i >= 0).map((i) => {
+      const vals = distinct(i).filter((v) => v !== ALLM);
+      const type = classify(cols[i].name, vals);
+      const sorted = type === "fy" || type === "year" ? vals.slice().sort((a, b) => yearStart(b) - yearStart(a)) : type === "month" ? vals.slice().sort((a, b) => monthIdx(a) - monthIdx(b)) : vals.slice().sort((a, b) => cmp(a, b));
+      return { i, name: cols[i].name, values: sorted, card: vals.length, type };
+    });
+    const slFilters = slicerDims.map((d) => ({ dim: d, options: [ALLM].concat(d.values), allowAll: false, value: ALLM, sl: true }));
+
     const register = !valIdx.length || dims.some((d) => d.card > 80 && d.type === "cat");
-    if (register) return { register: true, cols, rows };
+    if (register) return { register: true, cols, rows, slFilters };
 
     // Power BI stores some percentages as fractions (0.88 shown as 88%): restore the published scale
     const pctKpi = /\(%\)|percent|\(%|%\)/i.test(kpi.name);
@@ -210,7 +220,7 @@
     });
 
     return {
-      register: false, kpi, cols, rows, x, seriesDim, seriesFromMeasures, measureFilter, measures, filters, constDims, additive, dims,
+      register: false, kpi, cols, rows, x, seriesDim, seriesFromMeasures, measureFilter, measures, filters, constDims, additive, dims, slFilters,
       measure: measures[0],
     };
   }
@@ -218,7 +228,7 @@
 
   /* Apply filters → { xs:[key], series:[{name, values:Map}] } */
   function compute(M) {
-    const pass = (r) => M.filters.concat(M.slicers || []).every((f) => f.value === "__all" || str(r[f.dim.i]) === f.value);
+    const pass = (r) => M.filters.concat(M.slicers || [], M.slFilters || []).every((f) => f.value === "__all" || str(r[f.dim.i]) === f.value);
     const rows = M.rows.filter(pass);
     const seriesMap = new Map();
     const xsSet = new Set();
@@ -276,6 +286,7 @@
     const sets = [];
     (opts.sets || []).forEach((raw) => {
       const mdl = buildModel(raw, opts.kpi);
+      mdl.liveRows = ((raw.cols || []).find((c) => c.role === "Rows") || {}).name || null; // live table orientation
       // The live report plots every measure of a chart on one axis: do the same instead of a "Measure" picker
       if (LIVE && mdl.measureFilter && !mdl.seriesDim) { mdl.measureFilter = false; mdl.seriesFromMeasures = true; }
       // a table-only live report with several measures shows them all as columns: no "Measure" picker
@@ -308,7 +319,16 @@
     if (!opts.statsRoot) root.append(statsEl);
     root.append(body, legendEl, foot);
 
-    function M() { return sets[setIdx]; }
+    // each live tab can have its own data (e.g. Table = cumulative, Line = monthly): opts.viewSet maps view -> set
+    const VIEWSET = opts.viewSet && Object.keys(opts.viewSet).length ? opts.viewSet : null;
+    function M() {
+      if (VIEWSET) {
+        const v = st.view || (LIVE && LIVE.def);
+        const i = VIEWSET[v] != null ? VIEWSET[v] : VIEWSET[Object.keys(VIEWSET)[0]];
+        if (sets[i]) return sets[i];
+      }
+      return sets[setIdx];
+    }
 
     // Source line, with notes (e.g. "As on 30-09-2026") directly underneath.
     function srcBlock(text) {
@@ -322,9 +342,10 @@
 
     function render() {
       const m = M();
+      FIELD_COLS = (m.cols || []).map((c) => c.name);
       head.innerHTML = ""; bar.innerHTML = ""; statsEl.innerHTML = ""; if (viewsEl) viewsEl.innerHTML = ""; body.innerHTML = ""; legendEl.innerHTML = ""; foot.innerHTML = "";
-      // dataset switch
-      if (sets.length > 1) {
+      // dataset switch (only when no live layout says which data each tab uses)
+      if (sets.length > 1 && !VIEWSET) {
         const sw = h("div", { class: "pmc-seg pmc-seg--sm", role: "group", "aria-label": "Dataset" });
         sets.forEach((d, i) => {
           const label = d.label ? d.label : d.register ? "Details" : d.seriesFromMeasures ? d.measures.map((x) => x.name).join(", ") : d.seriesDim ? `By ${d.seriesDim.name}` : d.measures[0].name;
@@ -334,6 +355,27 @@
       }
       if (m.register) return renderRegister(m);
 
+      // live slicers + starting selection must be in place before the data is computed
+      const sl0 = liveSlicers(st.view || (LIVE && LIVE.def) || "line");
+      if (LIVE && !m.slicers) {
+        // live slicers on dimensions we chart (series / axis) become filters too, default "All"
+        const all = Object.values(LIVE.slicers || {}).flat();
+        m.slicers = (m.dims || []).filter((d) => !m.filters.some((f) => f.dim === d) && d.card >= 1 && all.some((x) => fieldIs(x.field, d.name)))
+          .map((d) => ({ dim: d, options: d.type === "fy" || d.type === "year" ? d.values.slice().sort((a, b) => yearStart(b) - yearStart(a)) : d.type === "month" ? d.values.slice().sort((a, b) => monthIdx(a) - monthIdx(b)) : d.values.slice().sort(), allowAll: true, value: "__all" }));
+      }
+      // the live page's starting selection, applied once per view (switching view restores it, as on the live site)
+      if (sl0 && st.defView !== (st.view || (LIVE && LIVE.def))) {
+        st.defView = st.view || (LIVE && LIVE.def);
+        (m.slFilters || []).forEach((f) => { f.value = ALLM; });
+        (m.slicers || []).forEach((f) => { f.value = "__all"; });
+        st.shown = null; st.hidden.clear();
+        sl0.forEach((x) => {
+          const d = x.default && x.default[0];
+          if (!d) return;
+          const f = m.filters.concat(m.slicers || [], m.slFilters || []).find((f) => fieldIs(x.field, f.dim.name));
+          if (f && f.options.includes(d)) f.value = d;
+        });
+      }
       const data = compute(m);
       // a live "Parameter"-style slicer picks which measure to show (see filters below)
       if (m.seriesFromMeasures && st.measPick && st.measPick !== "__all") data.series = data.series.filter((x) => x.name === st.measPick);
@@ -365,25 +407,27 @@
         fl.append(selectEl("Measure", m.measures.map((x) => [String(x.i), x.name]), String(m.measure.i), (v) => { m.measure = m.measures.find((x) => String(x.i) === v); st.shown = null; render(); }));
       }
       const sl = liveSlicers(st.view);
-      const slicerFor = (name) => (sl || []).find((x) => sameField(x.field, name));
+      const slicerFor = (name) => (sl || []).find((x) => fieldIs(x.field, name));
       const wanted = (name) => !sl || !!slicerFor(name);
-      if (LIVE && !m.slicers) {
-        // live slicers on dimensions we chart (series / axis) become filters too, default "All"
-        const all = Object.values(LIVE.slicers || {}).flat();
-        m.slicers = (m.dims || []).filter((d) => !m.filters.some((f) => f.dim === d) && d.card > 1 && all.some((x) => sameField(x.field, d.name)))
-          .map((d) => ({ dim: d, options: d.type === "fy" || d.type === "year" ? d.values.slice().sort((a, b) => yearStart(b) - yearStart(a)) : d.type === "month" ? d.values.slice().sort((a, b) => monthIdx(a) - monthIdx(b)) : d.values.slice().sort(), allowAll: true, value: "__all" }));
-      }
+      // a slicer column whose values are the chart's measure names is a "Parameter" picker, not a row filter
+      (m.slFilters || []).forEach((f) => { if (f.param == null) f.param = m.seriesFromMeasures && f.dim.values.length > 0 && f.dim.values.every((v) => m.measures.some((x) => normField(x.name) === normField(v))); });
       // live slicers that match no column but sit on a multi-measure chart choose the measure (Parameter / Category / Type)
       if (sl && m.seriesFromMeasures) {
-        const unmatched = sl.filter((x) => !(m.dims || []).some((d) => sameField(x.field, d.name)));
+        const unmatched = sl.filter((x) => !(m.dims || []).some((d) => fieldIs(x.field, d.name)) && !(m.slFilters || []).some((f) => !f.param && fieldIs(x.field, f.dim.name)));
         if (unmatched.length) {
           st.measPick = st.measPick || "__all";
           fl.append(selectEl(cleanName(unmatched[0].label), [["__all", "All"]].concat(m.measures.map((x) => [x.name, cleanName(x.name)])), st.measPick, (v) => { st.measPick = v; render(); }));
         }
       }
-      m.filters.concat(m.slicers || []).forEach((f) => {
-        if (!wanted(f.dim.name)) { if (f.allowAll && f.value !== "__all" && m.slicers && m.slicers.includes(f)) f.value = "__all"; return; }
-        const opts2 = (f.allowAll ? [["__all", "All"]] : []).concat(f.options.map((o) => [o, o]));
+      m.filters.concat(m.slicers || [], m.slFilters || []).forEach((f) => {
+        if (!wanted(f.dim.name)) {
+          // a filter the live page doesn't have stays at "All"
+          if (f.sl) f.value = ALLM;
+          else if (f.allowAll && f.value !== "__all" && m.slicers && m.slicers.includes(f)) f.value = "__all";
+          return;
+        }
+        if (f.param) return;
+        const opts2 = (f.allowAll ? [["__all", "All"]] : []).concat(f.options.map((o) => [o, o === ALLM ? "All" : o]));
         fl.append(selectEl(cleanName((slicerFor(f.dim.name) || {}).label || f.dim.name), opts2, f.value, (v) => { f.value = v; st.shown = null; render(); }));
       });
       if (fl.children.length) bar.append(fl);
@@ -459,23 +503,33 @@
 
     function renderRegister(m) {
       const cols = m.cols;
-      (viewsEl || bar).append(h("div", { class: "pmc-seg", role: "group", "aria-label": "Chart type" }, [h("button", { type: "button", "aria-pressed": "true" }, [h("span", { html: I.table }), h("span", { text: "Table" })])]));
-      // filters = the live table page's slicers that match a column
+      const regViews = LIVE ? LIVE.views : ["table"];
+      const VIEWI = { table: ["Table", I.table], line: ["Line", I.line], bar: ["Bar", I.bar] };
+      const seg0 = h("div", { class: "pmc-seg", role: "group", "aria-label": "Chart type" });
+      regViews.forEach((k) => seg0.append(h("button", { type: "button", "aria-pressed": String((st.view || "table") === k || (regViews.length === 1)), onclick: () => { if (st.view !== k) { st.view = k; st.measPick = null; render(); } } }, [h("span", { html: VIEWI[k][1] }), h("span", { text: VIEWI[k][0] })])));
+      if (!st.view) st.view = regViews.includes("table") ? "table" : regViews[0];
+      (viewsEl || bar).append(seg0);
+      // filters = the live table page's slicers that match a column (slicer columns start at the report's "All")
       st.rf = st.rf || {};
       const sl = liveSlicers("table") || [];
       const fl = h("div", { class: "pmc-filters" });
       cols.forEach((c, i) => {
-        const live = sl.find((x) => sameField(x.field, c.name));
+        const isSl = c.kind === "slicer";
+        if (isSl && !(i in st.rf)) st.rf[i] = ALLM;
+        const live = sl.find((x) => fieldIs(x.field, c.name));
         if (!live) return;
-        const vals = [...new Set(m.rows.map((r) => str(r[i])))].filter(Boolean).sort();
+        const vals = [...new Set(m.rows.map((r) => str(r[i])))].filter((v) => v && v !== ALLM).sort((a, b) => cmp(a, b));
         if (vals.length < 2) return;
         if (!(i in st.rf)) st.rf[i] = "__all";
-        fl.append(selectEl(cleanName(live.label), [["__all", "All"]].concat(vals.map((v) => [v, v])), st.rf[i], (v) => { st.rf[i] = v; st.page = 0; draw(); }));
+        if (live.default && live.default[0] && vals.includes(live.default[0]) && !st.rfInit) st.rf[i] = live.default[0];
+        fl.append(selectEl(cleanName(live.label), (isSl ? [[ALLM, "All"]] : [["__all", "All"]]).concat(vals.map((v) => [v, v])), st.rf[i], (v) => { st.rf[i] = v; st.page = 0; draw(); }));
       });
+      st.rfInit = true;
       if (fl.children.length) bar.append(fl);
       const draw = () => {
         body.innerHTML = "";
         let rows = m.rows.filter((r) => Object.entries(st.rf).every(([i, v]) => v === "__all" || str(r[i]) === v));
+        st.lastRows = rows;
         if (st.sort) {
           const { i, dir } = st.sort;
           rows.sort((a, b) => cmp(a[i], b[i]) * dir);
@@ -486,10 +540,10 @@
         const wrap = h("div", { class: "pmc-tablewrap", tabindex: "0", role: "region", "aria-label": "Data table" });
         const table = h("table", { class: "pmc-table" });
         const thr = h("tr");
-        cols.forEach((c, i) => thr.append(sortTh(c.name, i, c.kind === "val", () => draw())));
+        cols.forEach((c, i) => { if (c.kind !== "slicer") thr.append(sortTh(c.name, i, c.kind === "val", () => draw())); });
         table.append(h("thead", null, [thr]));
         const tb = h("tbody");
-        slice.forEach((r) => tb.append(h("tr", null, cols.map((c, i) => h(c.kind === "val" ? "td" : "td", { class: c.kind === "val" || typeof r[i] === "number" ? "num" : "", text: typeof r[i] === "number" ? fmt(r[i]) : str(r[i]) || "—" })))));
+        slice.forEach((r) => tb.append(h("tr", null, cols.map((c, i) => (c.kind === "slicer" ? null : h("td", { class: c.kind === "val" || typeof r[i] === "number" ? "num" : "", text: typeof r[i] === "number" ? fmt(r[i]) : str(r[i]) || "—" }))).filter(Boolean))));
         table.append(tb); wrap.append(table); body.append(wrap);
         const pager = h("div", { class: "pmc-pager" }, [
           h("span", { text: rows.length ? `Showing ${st.page * per + 1}–${st.page * per + slice.length} of ${nf0.format(rows.length)} rows` : "No rows match" }),
@@ -509,16 +563,20 @@
       draw();
       foot.append(
         srcBlock(`Source: ${opts.source || "—"} · ${nf0.format(m.rows.length)} records`),
-        h("div", { class: "pmc-actions" }, [h("button", { type: "button", class: "pmc-btn", onclick: () => downloadRaw(m, opts.kpi) }, [h("span", { html: I.download }), h("span", { text: "Download CSV" })])])
+        h("div", { class: "pmc-actions" }, [h("button", { type: "button", class: "pmc-btn", onclick: () => downloadRaw(m, opts.kpi, st.lastRows) }, [h("span", { html: I.download }), h("span", { text: "Download CSV" })])])
       );
     }
 
     function pivotTable(container, m, data, unit) {
       const series = data.series;
-      const xsDesc = m.x.time ? data.xs.slice().reverse() : data.xs.slice();
-      const transpose = series.length > 8 || (m.x.time && xsDesc.length <= 6 && series.length > 3);
-      const rowsKeys = transpose ? series.map((x) => x.name) : xsDesc;
-      const colKeys = transpose ? xsDesc : series.map((x) => x.name);
+      // follow the live table: the field it has as rows stays as rows (e.g. Financial Year rows x Month columns)
+      const live = m.liveRows ? (m.seriesDim && m.seriesDim.name === m.liveRows ? "series" : "x") : null;
+      const xsDesc = m.x.time && live !== "series" ? data.xs.slice().reverse() : data.xs.slice();
+      const transpose = live ? live === "series" : series.length > 8 || (m.x.time && xsDesc.length <= 6 && series.length > 3);
+      const seriesNames = series.map((x) => x.name);
+      if (live === "series" && m.seriesDim && (m.seriesDim.type === "fy" || m.seriesDim.type === "year")) seriesNames.reverse(); // newest year first
+      const rowsKeys = transpose ? seriesNames : xsDesc;
+      const colKeys = transpose ? xsDesc : seriesNames;
       const get = (rk, ck) => (transpose ? series.find((x) => x.name === rk).values.get(ck) : series.find((x) => x.name === ck).values.get(rk));
       const rowLabel = (k) => (transpose ? k : m.x.label(k));
       const colLabel = (k) => (transpose ? m.x.label(k) : k);
@@ -566,7 +624,10 @@
   }
 
   // Live slicer field names carry padding / numbering ("Financial Year1", "Category\u00a0\u00a0…")
-  const normField = (s) => String(s || "").replace(/[\s\u00a0]+/g, " ").trim().toLowerCase().replace(/\s*\d+$/, "").replace(/\s+name$/, "").replace(/s$/, "");
+  const normField = (s) => String(s || "").replace(/[\s\u00a0]+/g, " ").trim().toLowerCase().replace(/(?<=[a-z])\d+$/, "").replace(/\s+name$/, "").replace(/s$/, "");
+  let FIELD_COLS = [];
+  const exactField = (a, b) => cleanName(a).toLowerCase() === cleanName(b).toLowerCase();
+  function fieldIs(f, name) { return exactField(f, name) || (!FIELD_COLS.some((n) => exactField(f, n)) && sameField(f, name)); }
   function sameField(a, b) { const x = normField(a), y = normField(b); return !!x && !!y && (x === y || (x.length >= 4 && y.length >= 4 && (x.includes(y) || y.includes(x)))); }
   const cleanName = (s) => String(s || "").replace(/[\s\u00a0]+/g, " ").trim();
   function selectEl(label, options, value, onChange) {
@@ -841,8 +902,9 @@
     data.xs.forEach((k) => lines.push([m.x.label(k)].concat(data.series.map((x) => x.values.get(k) ?? "")).map(csvCell).join(",")));
     save(fileName(kpi), lines.join("\n"));
   }
-  function downloadRaw(m, kpi) {
-    const lines = [m.cols.map((c) => csvCell(c.name)).join(",")].concat(m.rows.map((r) => r.map(csvCell).join(",")));
+  function downloadRaw(m, kpi, rows) {
+    const keep = m.cols.map((c, i) => (c.kind === "slicer" ? -1 : i)).filter((i) => i >= 0);
+    const lines = [keep.map((i) => csvCell(m.cols[i].name)).join(",")].concat((rows || m.rows).map((r) => keep.map((i) => csvCell(r[i])).join(",")));
     save(fileName(kpi), lines.join("\n"));
   }
 

@@ -1,0 +1,1 @@
+{"page":"Line","defGroup":0,"groups":[{"label":"Number of Public Wi-Fi Hotspots","page":"Line","sets":[{"cols":[{"name":"Financial Year","kind":"dim","dict":["2021-22","2022-23","2023-24","2024-25","2025-26"]},{"name":"Number of Public Wi-Fi Hotspots","kind":"val"}],"rows":[[0,101822],[1,166020],[2,165147],[3,55052],[4,56222]]}],"viewSet":{}}],"read":"2026-12-08"}

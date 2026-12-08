@@ -19,7 +19,8 @@ Open http://localhost:5173. Open it through this server, not by double-clicking 
 | `app.js` | Hash router, home page, dashboard, search, value and trend parsing, accessibility preferences |
 | `data.js` | Snapshot of `api.paimana-perf.mospi.gov.in/api/dashboard/<sector>` for all 6 sectors (159 indicators) |
 | `charts.js` | Chart and table engine written in plain JS and SVG (no library) |
-| `series/<sector>.js` | The time series behind every indicator, loaded only when a sector is opened |
+| `series/<sector>/<category>--<indicator>.json` | The data behind each indicator (every page group, with its filter fields), loaded only when that indicator is opened |
+| `layout.js` | Page groups, tabs (Table / Line / Bar), opening view and filters of each live report |
 | `tools/` | Scripts that refresh `series/` from the published Power BI reports |
 
 To refresh the data, fetch `/api/dashboard/<slug>` for each sector and regenerate `data.js`. A production build should call the API directly, because the data shape is the same.
@@ -66,7 +67,11 @@ The Power BI embeds are gone. Each indicator's numbers were read from the same P
 - which views the live report has (**Table**, **Line**, **Bar**) in its order, and which one it opens on (usually Table);
 - the slicers on each view, with the live slicer title as the filter label. Slicers are matched to our data by their underlying Power BI field, so a title that differs from the column name (e.g. "Mode of Generation" vs the column "Mode of Genartion") still matches.
 
-No views or filters are added beyond these: there is no Ranking view, no Measure picker (a chart with several measures plots them together, as the live chart does), and list tables have the live slicers instead of a search box. When the live report has several page groups (e.g. Registered Motor Vehicles by Category / Class / Fuel / State), only the group our data was read from is shown.
+No views or filters are added beyond these: there is no Ranking view, no Measure picker (a chart with several measures plots them together, as the live chart does), and list tables have the live slicers instead of a search box.
+
+**Page groups.** When the live report's buttons lead to several page groups (e.g. Registered Motor Vehicles by Category / Class / Fuel / State, or GR / ApGR / AGR / License Fee / SUC), they appear as buttons above the chart, with the live button labels. Pages the buttons don't reach (template leftovers) are ignored.
+
+**Filters on real data, never computed totals.** Each group's chart data is read with every slicer field added as a column. For every combination of slicer fields the report is asked again without that field, so the "All" figure is always the report's own number (correct for averages, percentages and load factors). Rows not split by a field carry `"__ALL__"` in that column. Filters open on the live page's starting selection (e.g. Period = "Up to August").
 
 Views:
 - **Table** (sticky header, sortable columns, Indian number formatting), **Line** and **Bar**, as available on the live report.
@@ -78,8 +83,9 @@ Views:
 To refresh the data later:
 
 ```bash
-cd redesign/tools && python3 pbi_fetch_all.py && python3 build_series.py
-cd redesign/tools && python3 pbi_layout.py && python3 build_layout.py   # tabs + slicers -> layout.js
+cd redesign/tools && python3 pbi_extract_full.py && python3 build_full.py   # data + layout.js
 ```
 
-The longer-term fix is for the CMS to serve these series from its own API instead of Power BI. `charts.js` only needs `{cols:[{name,kind}], rows:[[...]]}` per indicator.
+`pbi_extract_full.py` is resumable (it saves after each report and skips finished ones); run it again if the Power BI service drops connections.
+
+The longer-term fix is for the CMS to serve these series from its own API instead of Power BI. `charts.js` only needs `{cols:[{name,kind}], rows:[[...]]}` per indicator (kind = dim, val or slicer).

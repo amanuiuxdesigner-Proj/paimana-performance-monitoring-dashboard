@@ -1,0 +1,1 @@
+{"page":"Bar","defGroup":0,"groups":[{"label":"Passengers carried by inland vessels (in number)","page":"Bar","sets":[{"cols":[{"name":"Financial Year","kind":"dim","dict":["2024-25","2025-26"]},{"name":"Passengers carried by inland vessels (in number)","kind":"val"}],"rows":[[0,76381332],[1,105570442]]}],"viewSet":{}}],"read":"2026-12-08"}

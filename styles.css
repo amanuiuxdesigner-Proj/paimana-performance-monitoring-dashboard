@@ -659,3 +659,10 @@ main[data-sec] .list-nav .btn:not(:disabled):hover, main[data-sec] .nav-pair .bt
 main[data-sec] .kf-hero, main[data-sec] .kf__head .vpart { border-color: var(--sec-mid); }
 main[data-sec] .ind-page { border-top: 3px solid var(--sec); }
 main[data-sec] .ind-list { border-top: 3px solid var(--sec); }
+
+/* Page groups of the live report (e.g. Category / Class / Fuel / State) */
+.ta__groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.ta__groups[hidden] { display: none; }
+.ta__groups button { font: inherit; font-size: .8125rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); cursor: pointer; }
+.ta__groups button:hover { border-color: var(--sec, var(--brand)); }
+.ta__groups button[aria-pressed="true"] { background: var(--sec-bg, var(--brand-50)); border-color: var(--sec, var(--brand)); color: var(--sec-deep, var(--ink-strong)); box-shadow: inset 0 0 0 1px var(--sec, var(--brand)); }
