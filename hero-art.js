@@ -129,5 +129,12 @@
       ${skyline(388, 132, [[10, 22], [12, 34], [9, 16]])}`),
   };
 
-  window.PM_HERO_ART = (slug) => ART[slug] || ART["road-transport-highways"];
+  // Recolour the line-art with the sector theme: accent for highlights, a darker accent for linework, tints for fills.
+  window.PM_HERO_ART = (slug, t) => {
+    let svg = ART[slug] || ART["road-transport-highways"];
+    if (!t) return svg;
+    const map = { [BLUE]: t.ac, [NAVY]: t.deep, "#1F5A8F": t.ac, [PALE]: t.bg, [PALE2]: t.mid, [MID]: t.mid, "#F4FAFF": t.bg, "#EEF7FE": t.bg, "#E2F0FC": t.mid };
+    for (const [from, to] of Object.entries(map)) svg = svg.split(from).join(to);
+    return svg;
+  };
 })();

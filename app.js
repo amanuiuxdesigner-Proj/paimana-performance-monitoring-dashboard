@@ -48,13 +48,24 @@
 
   /* ------------------------------------------------------------- metadata */
   const SECTOR_META = {
-    "road-transport-highways": { icon: "truck", short: "Roads & Highways" },
-    railways: { icon: "train", short: "Railways" },
-    "civil-aviation": { icon: "plane", short: "Civil Aviation" },
-    "ports-shipping-waterways": { icon: "ship", short: "Ports & Shipping" },
-    power: { icon: "zap", short: "Power" },
-    telecommunications: { icon: "radio", short: "Telecom" },
+    // theme: light tint / mid tone / accent (accent passes WCAG AA as text on white)
+    "road-transport-highways": { icon: "truck", short: "Roads & Highways", theme: ["#EAF6E4", "#BFE3B0", "#2F7A22"] }, // highway green
+    railways: { icon: "train", short: "Railways", theme: ["#FCE9EC", "#F3BCC6", "#B23A4E"] }, // heritage rose / maroon
+    "civil-aviation": { icon: "plane", short: "Civil Aviation", theme: ["#E5F3FD", "#B3DAF5", "#1873B5"] }, // sky blue
+    "ports-shipping-waterways": { icon: "ship", short: "Ports & Shipping", theme: ["#E0F5F5", "#A9E0DF", "#0B7676"] }, // sea teal
+    power: { icon: "zap", short: "Power", theme: ["#FFF5D6", "#F7DD8C", "#9A6412"] }, // energy amber
+    telecommunications: { icon: "radio", short: "Telecom", theme: ["#EFEAFD", "#CFC2F5", "#6D4FD1"] }, // signal violet
   };
+  // darker shade of the accent, for small text on the tint (keeps ≥4.5:1)
+  const shade = (hex, f = 0.82) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+  function sectorTheme(slug) {
+    const t = (SECTOR_META[slug] || {}).theme;
+    return t ? { bg: t[0], mid: t[1], ac: t[2], deep: shade(t[2]) } : null;
+  }
+  function secStyle(slug) {
+    const t = sectorTheme(slug);
+    return t ? `--sec:${t.ac};--sec-bg:${t.bg};--sec-mid:${t.mid};--sec-deep:${t.deep}` : "";
+  }
   const CAT_ICONS = { airport: "building", airline: "plane", ports: "anchor", shipping: "ship", "inland-water-transport": "waves" };
 
   const DIMS = [
@@ -269,6 +280,7 @@
   function renderHome() {
     document.title = "PAIMANA · Infrastructure Performance Monitoring Dashboard";
     renderSectorNav(null);
+    main.removeAttribute("style");
     const total = INDEX.length;
     const sources = new Set(INDEX.map((e) => e.k.source.split(",")[0].trim())).size;
 
@@ -276,7 +288,7 @@
     const sectorCards = DATA.sectors
       .map((s, i) => {
         const meta = SECTOR_META[s.slug] || {};
-        return `<a class="sector-card" href="#/sector/${s.slug}" aria-label="Open ${esc(s.name)} dashboard">
+        return `<a class="sector-card" style="${secStyle(s.slug)}" href="#/sector/${s.slug}" aria-label="Open ${esc(s.name)} dashboard">
           <div class="sector-card__art" aria-hidden="true">
             <span class="sector-card__num">${String(i + 1).padStart(2, "0")}</span>
             <span class="sector-card__icon">${icon(meta.icon)}</span>
@@ -375,6 +387,7 @@
 
   function buildShell(sector, cat) {
     renderSectorNav(sector.slug);
+    main.setAttribute("style", secStyle(sector.slug)); // sector colour theme for the whole inner page
     const meta = SECTOR_META[sector.slug] || {};
     const all = kpisOfCat(cat);
     const sources = [...new Set(all.map((k) => k.source))];
@@ -603,7 +616,7 @@
         <h2 class="ind-hero__title">${esc(k.name)}</h2>
         ${k.period ? `<span class="chip chip--period">${icon("calendar")}${esc(k.period)}</span>` : ""}
       </div>
-      <div class="ind-hero__art" aria-hidden="true">${window.PM_HERO_ART ? window.PM_HERO_ART(s.slug) : ""}</div>`;
+      <div class="ind-hero__art" aria-hidden="true">${window.PM_HERO_ART ? window.PM_HERO_ART(s.slug, sectorTheme(s.slug)) : ""}</div>`;
 
     // Key Figures: headline value (with unit) + the chart engine's summary tiles
     const unitM = /\(([^()]*)\)\s*$/.exec(k.name);
