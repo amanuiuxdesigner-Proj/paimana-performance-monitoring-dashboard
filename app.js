@@ -296,7 +296,6 @@
           </div>
           <div class="sector-card__body">
             <h3>${esc(s.name)}</h3>
-            <p>Comprehensive Analytics and Insights</p>
             <span class="sector-card__cta">View dashboard ${icon("arrowR")}</span>
           </div>
         </a>`;
