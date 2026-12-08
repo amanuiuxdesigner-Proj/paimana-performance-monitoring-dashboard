@@ -319,7 +319,8 @@
             <div class="search__results" id="globalResults" role="listbox" aria-label="Matching indicators" hidden></div>
           </div>
           </div>
-          <ul class="hero__stats" aria-label="PAIMANA at a glance">
+          <!-- stat cards hidden for now: remove "hidden" to restore -->
+          <ul class="hero__stats" aria-label="PAIMANA at a glance" hidden>
             <li class="hero__stat"><span class="hero__stat-icon">${icon("layers")}</span><strong class="tnum">${DATA.sectors.length}</strong><span>Infrastructure sectors</span></li>
             <li class="hero__stat"><span class="hero__stat-icon">${icon("chart")}</span><strong class="tnum">${total}</strong><span>Performance indicators</span></li>
             <li class="hero__stat"><span class="hero__stat-icon">${icon("target")}</span><strong class="tnum">5</strong><span>Assessment dimensions</span></li>
