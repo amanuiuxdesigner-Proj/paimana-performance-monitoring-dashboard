@@ -146,6 +146,13 @@ button { font: inherit; color: inherit; }
 .hero__inner:has(.hero__stats[hidden]) h1 { margin-left: auto; margin-right: auto; }
 .hero__inner:has(.hero__stats[hidden]) .search { width: 100%; }
 .hero__inner:has(.hero__stats[hidden]) .search__results { text-align: left; }
+/* Heading on one line; the block is as wide as the heading and the subtext wraps to that width */
+.hero__inner:has(.hero__stats[hidden]) .hero__main { width: fit-content; max-width: 100%; }
+.hero__inner:has(.hero__stats[hidden]) h1 { max-width: none; white-space: nowrap; font-size: clamp(1.75rem, 3.1vw, 2.75rem); }
+.hero__inner:has(.hero__stats[hidden]) .hero__sub { width: 0; min-width: 100%; max-width: none; }
+@media (max-width: 900px) {
+  .hero__inner:has(.hero__stats[hidden]) h1 { white-space: normal; }
+}
 .hero__stat { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 14px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .18s, border-color .18s; }
 .hero__stat:hover { background: rgba(255, 255, 255, .13); border-color: rgba(34, 211, 238, .5); }
 .hero__stat-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(34, 211, 238, .16); color: var(--cyan); margin-bottom: 8px; }
