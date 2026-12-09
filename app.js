@@ -419,7 +419,7 @@
           <span class="dash-head__icon">${icon(meta.icon)}</span>
           <div>
             <h1>${esc(sector.title)}</h1>
-            <p class="dash-head__sub">${all.length} indicators · Source${sources.length > 1 ? "s" : ""}: ${esc(sources.slice(0, 2).map((s) => s.split(",")[0]).join("; "))}${sources.length > 2 ? " and others" : ""}</p>
+            <p class="dash-head__sub" hidden><!-- indicator count + sources hidden for now: remove "hidden" to restore -->${all.length} indicators · Source${sources.length > 1 ? "s" : ""}: ${esc(sources.slice(0, 2).map((s) => s.split(",")[0]).join("; "))}${sources.length > 2 ? " and others" : ""}</p>
           </div>
           <div class="dash-head__right">${catSwitch}</div>
         </div>
