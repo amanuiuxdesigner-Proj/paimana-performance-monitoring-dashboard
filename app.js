@@ -446,14 +446,15 @@
           </div>
           <section class="panel ind-page" aria-live="polite">
             <header class="ind-hero" id="detail" tabindex="-1"></header>
-            <div class="ind-info" id="aboutInd"></div>
             <!-- Key Figures panel moved into the indicator header (under the title); summary tiles stay hidden -->
             <section class="kf kf--solo" hidden><div class="kf__stats" id="kfStats" hidden></div></section>
+            <!-- Trend Analysis first, then Definition / Significance -->
             <section class="sub-panel ta" aria-labelledby="taTitle">
               <div class="ta__head"><h3 class="sub-panel__h" id="taTitle">${icon("line")} Trend Analysis</h3><div class="ta__views" id="taViews"></div></div>
               <div class="ta__groups" id="taGroups" role="group" aria-label="Breakdown" hidden></div>
               <div class="viz__body" id="chartRoot"><div class="pmc-loading">Loading data…</div></div>
             </section>
+            <div class="ind-info" id="aboutInd"></div>
             <div id="navSlot"></div>
           </section>
           </div>
