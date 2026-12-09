@@ -450,8 +450,9 @@
             <section class="kf kf--solo" hidden><div class="kf__stats" id="kfStats" hidden></div></section>
             <!-- Trend Analysis first, then Definition / Significance -->
             <section class="sub-panel ta" aria-labelledby="taTitle">
-              <div class="ta__head"><h3 class="sub-panel__h" id="taTitle">${icon("line")} Trend Analysis</h3><div class="ta__views" id="taViews"></div></div>
-              <div class="ta__groups" id="taGroups" role="group" aria-label="Breakdown" hidden></div>
+              <!-- page groups (e.g. Passenger Kilometers / Passenger Originated) sit beside the heading; Line / Bar / Table below it -->
+              <div class="ta__head"><h3 class="sub-panel__h" id="taTitle">${icon("line")} Trend Analysis</h3><div class="ta__groups" id="taGroups" role="group" aria-label="Breakdown" hidden></div></div>
+              <div class="ta__views" id="taViews"></div>
               <div class="viz__body" id="chartRoot"><div class="pmc-loading">Loading data…</div></div>
             </section>
             <div class="ind-info" id="aboutInd"></div>

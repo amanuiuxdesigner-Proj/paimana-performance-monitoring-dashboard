@@ -769,3 +769,9 @@ main[data-sec] .ind-list { border-top: 3px solid var(--sec); }
 .kf-hero__unit { display: none; }
 /* Headline figure in the key figure card: 24px */
 .ind-hero__kf .kf-hero__num, .ind-hero__kf .vpart__num { font-size: 1.5rem; }
+
+/* Trend Analysis: breakdown buttons on the right of the heading, Line / Bar / Table tabs below the heading */
+.ta__head .ta__groups { margin: 0; justify-content: flex-end; }
+.ta__views { margin: 6px 0 12px; display: flex; }
+.ta__views:empty { display: none; }
+@media (max-width: 600px) { .ta__head .ta__groups { justify-content: flex-start; width: 100%; } }
