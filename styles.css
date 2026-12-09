@@ -712,3 +712,38 @@ main[data-sec] .ind-list { border-top: 3px solid var(--sec); }
 @media (prefers-reduced-motion: reduce) { .acc__chev { transition: none; } }
 .hc .acc__btn, .hc .acc__list .ind { color: #0f172a; }
 .hc .acc.is-open { outline: 1px solid #0f172a; }
+
+/* ---------- Dashboard title in the centre of the header bar (breadcrumb and sector icon removed) ---------- */
+.brand-bar__inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.brand-bar__ministry { justify-self: start; }
+.brand-bar__paimana { justify-self: end; grid-column: 3; }
+.brand-bar__title { grid-column: 2; min-width: 0; text-align: center; }
+.brand-bar__title[hidden] { display: none; }
+.brand-bar__title h1 { margin: 0; font-size: clamp(1.125rem, 1.8vw, 1.625rem); font-weight: 700; color: var(--ink-strong); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-head--bare { padding: 20px 0 0; }
+.dash-head--bare + .highlights[hidden] + .ind-select, .dash-head--bare ~ .dash-grid { margin-top: 0; }
+.dash-head:not(.dash-head--bare) { padding: 20px 0 16px; }
+.dash-head .dash-head__right { margin-left: 0; }
+@media (max-width: 1024px) {
+  /* not enough room between the logos: the title gets its own centred row under them */
+  .brand-bar__inner { grid-template-columns: 1fr auto; row-gap: 0; }
+  .brand-bar__paimana { grid-column: 2; grid-row: 1; }
+  .brand-bar__title { grid-column: 1 / -1; grid-row: 2; padding: 2px 0 12px; }
+  .brand-bar__title h1 { white-space: normal; }
+}
+@media print {
+  header.brand-bar { display: block !important; position: static; box-shadow: none; }
+  header.brand-bar .brand-bar__ministry, header.brand-bar .brand-bar__paimana { display: none; }
+}
+
+/* Sub-sector switch (Ports / Shipping / Inland Water Transport, Airport / Airline) sits above the indicator
+   card in the right column, so the sidebar starts at the top of the content */
+.dash-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dash-sub { display: flex; }
+.dash-sub .seg { max-width: 100%; }
+.dash-main .ind-select { margin-bottom: 0; }
+
+/* Dimension and period pills next to the indicator title hidden for now (remove "hidden" in app.js to restore);
+   the title is centred vertically in the header band */
+.ind-hero .chip[hidden] { display: none; }
+.ind-hero__text { justify-content: center; padding-bottom: 18px; }

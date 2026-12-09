@@ -280,6 +280,7 @@
   function renderHome() {
     document.title = "PAIMANA · Infrastructure Performance Monitoring Dashboard";
     renderSectorNav(null);
+    setHeaderTitle("");
     main.removeAttribute("style"); delete main.dataset.sec;
     const total = INDEX.length;
     const sources = new Set(INDEX.map((e) => e.k.source.split(",")[0].trim())).size;
@@ -386,8 +387,18 @@
     document.title = `${kpi.name} · ${sector.name} · PAIMANA`;
   }
 
+  // Dashboard title in the centre of the header bar (empty on the home page)
+  function setHeaderTitle(text, slug) {
+    const t = document.getElementById("headerTitle");
+    if (!t) return;
+    t.innerHTML = text ? `<h1>${esc(text)}</h1>` : "";
+    t.hidden = !text;
+    t.setAttribute("style", text ? secStyle(slug) : "");
+  }
+
   function buildShell(sector, cat) {
     renderSectorNav(sector.slug);
+    setHeaderTitle(sector.title, sector.slug);
     main.setAttribute("style", secStyle(sector.slug)); // sector colour theme for the whole inner page
     main.dataset.sec = sector.slug;
     const meta = SECTOR_META[sector.slug] || {};
@@ -409,29 +420,14 @@
 
     main.innerHTML = `
       <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="#/">${icon("home")} Home</a> ${icon("chevR")}
-          <span aria-current="page">${esc(sector.name)}${sector.categories.length > 1 ? " · " + esc(cat.name) : ""}</span>
-        </nav>
-        <div class="dash-head">
-          <span class="dash-head__icon">${icon(meta.icon)}</span>
-          <div>
-            <h1>${esc(sector.title)}</h1>
-            <p class="dash-head__sub" hidden><!-- indicator count + sources hidden for now: remove "hidden" to restore -->${all.length} indicators · Source${sources.length > 1 ? "s" : ""}: ${esc(sources.slice(0, 2).map((s) => s.split(",")[0]).join("; "))}${sources.length > 2 ? " and others" : ""}</p>
-          </div>
-          <div class="dash-head__right">${catSwitch}</div>
-        </div>
+        <!-- breadcrumb and sector icon removed for now; the dashboard title sits in the centre of the header bar -->
+        <div class="dash-head dash-head--bare"></div>
 
         <!-- Key indicators strip hidden for now: remove the "hidden" attribute to bring it back -->
         <section class="panel highlights" aria-labelledby="hlTitle" hidden>
           <div class="highlights__label"><h2 id="hlTitle">Key indicators</h2><p>Latest values at a glance</p></div>
           <div class="highlights__track" id="hlTrack"></div>
         </section>
-
-        <div class="ind-select">
-          <label for="indSelect">Choose an indicator</label>
-          <select id="indSelect"></select>
-        </div>
 
         <div class="dash-grid">
           <aside class="panel ind-list" aria-labelledby="listTitle">
@@ -442,6 +438,12 @@
             <div class="ind-list__body" id="indBody"></div>
             <div class="ind-list__foot" id="listNav"></div>
           </aside>
+          <div class="dash-main">
+          ${catSwitch ? `<div class="dash-sub">${catSwitch}</div>` : ""}
+          <div class="ind-select">
+            <label for="indSelect">Choose an indicator</label>
+            <select id="indSelect"></select>
+          </div>
           <section class="panel ind-page" aria-live="polite">
             <header class="ind-hero" id="detail" tabindex="-1"></header>
             <div class="ind-info" id="aboutInd"></div>
@@ -456,6 +458,7 @@
             </section>
             <div id="navSlot"></div>
           </section>
+          </div>
         </div>
       </div>`;
 
@@ -643,9 +646,9 @@
     const det = document.getElementById("detail");
     det.innerHTML = `
       <div class="ind-hero__text">
-        <span class="chip chip--dim" style="color:var(${dim.c});background:var(${dim.c}-bg)">${icon(dim.icon)}${esc(k._dimName)}</span>
+        <span class="chip chip--dim" hidden style="color:var(${dim.c});background:var(${dim.c}-bg)">${icon(dim.icon)}${esc(k._dimName)}</span>
         <h2 class="ind-hero__title">${esc(k.name)}</h2>
-        ${k.period ? `<span class="chip chip--period">${icon("calendar")}${esc(k.period)}</span>` : ""}
+        ${k.period ? `<span class="chip chip--period" hidden>${icon("calendar")}${esc(k.period)}</span>` : ""}
       </div>
       <div class="ind-hero__art" aria-hidden="true">${window.PM_HERO_ART ? window.PM_HERO_ART(s.slug, sectorTheme(s.slug)) : ""}</div>`;
 
