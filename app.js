@@ -529,6 +529,7 @@
         }).join("")
       : `<p class="ind-empty">No indicators match “${esc(q)}”.</p>`;
     body.querySelectorAll(".ind").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.kpi)));
+    fitLists();
     const heads = [...body.querySelectorAll(".acc__btn")];
     heads.forEach((b, i) => {
       // one section open at a time; opening a section only reveals its list (it doesn't change the page)
@@ -595,6 +596,25 @@
     [listNav, navSlot].forEach((el) => el && el.querySelectorAll("[data-dimgo]").forEach((b) => b.addEventListener("click", () => selectDim(b.dataset.dimgo))));
   }
 
+  // An open section shows 3 indicators; longer lists scroll inside the section, so the other dimensions stay in view.
+  const LIST_ROWS = 3;
+  function fitLists() {
+    main.querySelectorAll(".acc__list").forEach((list) => {
+      const items = list.querySelectorAll("li");
+      list.style.maxHeight = "";
+      list.classList.remove("acc__list--scroll", "at-end");
+      if (items.length <= LIST_ROWS || !list.offsetParent) return;
+      const top = list.getBoundingClientRect().top;
+      list.style.maxHeight = Math.ceil(items[LIST_ROWS - 1].getBoundingClientRect().bottom - top + 8) + "px";
+      list.classList.add("acc__list--scroll");
+      list.setAttribute("tabindex", "-1");
+      const edge = () => list.classList.toggle("at-end", list.scrollTop + list.clientHeight >= list.scrollHeight - 2);
+      list.onscroll = edge;
+      edge();
+    });
+  }
+  window.addEventListener("resize", () => { if (main.querySelector(".acc__list")) fitLists(); });
+
   function markCurrent() {
     if (!state.kpi) return;
     main.querySelectorAll(".acc").forEach((a) => a.classList.toggle("has-current", (a.querySelector("[data-acc]") || {}).dataset?.acc === state.kpi._dim.key));
@@ -602,9 +622,13 @@
       const on = el.dataset.kpi === state.kpi.slug;
       el.setAttribute("aria-current", on ? "true" : "false");
       if (on && el.classList.contains("ind")) {
-        const box = el.closest(".ind-list__body");
-        const top = el.offsetTop - box.offsetTop;
-        if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 3;
+        // keep the current indicator visible inside its (scrolling) section, then the section inside the sidebar
+        [el.closest(".acc__list--scroll"), el.closest(".ind-list__body")].forEach((box) => {
+          if (!box) return;
+          const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+          if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - (box.classList.contains("acc__list--scroll") ? 4 : b.height / 3);
+          if (box.onscroll) box.onscroll();
+        });
       }
     });
     const sel = document.getElementById("indSelect");
