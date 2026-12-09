@@ -283,6 +283,10 @@
     // Live report layout: which views (table / line / bar) and which slicers each view has
     const LIVE = opts.live && opts.live.views && opts.live.views.length ? opts.live : null;
     const liveSlicers = (view) => (LIVE ? (LIVE.slicers || {})[view] || [] : null);
+    // Tabs always run Line, Bar, Table (whichever of these the live report has) and open on the first one
+    const VIEW_ORDER = ["line", "bar", "table"];
+    const VIEWS = LIVE ? LIVE.views.slice().sort((a, b) => VIEW_ORDER.indexOf(a) - VIEW_ORDER.indexOf(b)) : VIEW_ORDER.slice();
+    const DEF = VIEWS[0];
     const sets = [];
     (opts.sets || []).forEach((raw) => {
       const mdl = buildModel(raw, opts.kpi);
@@ -323,7 +327,7 @@
     const VIEWSET = opts.viewSet && Object.keys(opts.viewSet).length ? opts.viewSet : null;
     function M() {
       if (VIEWSET) {
-        const v = st.view || (LIVE && LIVE.def);
+        const v = st.view || DEF;
         const i = VIEWSET[v] != null ? VIEWSET[v] : VIEWSET[Object.keys(VIEWSET)[0]];
         if (sets[i]) return sets[i];
       }
@@ -356,7 +360,7 @@
       if (m.register) return renderRegister(m);
 
       // live slicers + starting selection must be in place before the data is computed
-      const sl0 = liveSlicers(st.view || (LIVE && LIVE.def) || "line");
+      const sl0 = liveSlicers(st.view || DEF);
       if (LIVE && !m.slicers) {
         // live slicers on dimensions we chart (series / axis) become filters too, default "All"
         const all = Object.values(LIVE.slicers || {}).flat();
@@ -364,8 +368,8 @@
           .map((d) => ({ dim: d, options: d.type === "fy" || d.type === "year" ? d.values.slice().sort((a, b) => yearStart(b) - yearStart(a)) : d.type === "month" ? d.values.slice().sort((a, b) => monthIdx(a) - monthIdx(b)) : d.values.slice().sort(), allowAll: true, value: "__all" }));
       }
       // the live page's starting selection, applied once per view (switching view restores it, as on the live site)
-      if (sl0 && st.defView !== (st.view || (LIVE && LIVE.def))) {
-        st.defView = st.view || (LIVE && LIVE.def);
+      if (sl0 && st.defView !== (st.view || DEF)) {
+        st.defView = st.view || DEF;
         (m.slFilters || []).forEach((f) => { f.value = ALLM; });
         (m.slicers || []).forEach((f) => { f.value = "__all"; });
         st.shown = null; st.hidden.clear();
@@ -394,8 +398,8 @@
       // views
       // Only the views the live report has (Table / Line / Bar, in its order); default = its opening page
       const VIEW = { table: ["table", "Table", I.table], line: ["line", "Line", I.line], bar: ["bar", "Bar", I.bar] };
-      const views = LIVE ? LIVE.views.map((k) => VIEW[k]).filter(Boolean) : [VIEW.line, VIEW.bar, VIEW.table];
-      if (!st.view || !views.some((v) => v[0] === st.view)) st.view = LIVE && views.some((v) => v[0] === LIVE.def) ? LIVE.def : views[0][0];
+      const views = VIEWS.map((k) => VIEW[k]).filter(Boolean);
+      if (!st.view || !views.some((v) => v[0] === st.view)) st.view = views[0][0];
 
       const seg = h("div", { class: "pmc-seg", role: "group", "aria-label": "Chart type" });
       views.forEach(([k, label, ic]) => seg.append(h("button", { type: "button", "aria-pressed": String(st.view === k), onclick: () => { if (st.view !== k) { st.view = k; st.measPick = null; render(); } } }, [h("span", { html: ic }), h("span", { text: label })])));
@@ -503,7 +507,7 @@
 
     function renderRegister(m) {
       const cols = m.cols;
-      const regViews = LIVE ? LIVE.views : ["table"];
+      const regViews = LIVE ? VIEWS : ["table"];
       const VIEWI = { table: ["Table", I.table], line: ["Line", I.line], bar: ["Bar", I.bar] };
       const seg0 = h("div", { class: "pmc-seg", role: "group", "aria-label": "Chart type" });
       regViews.forEach((k) => seg0.append(h("button", { type: "button", "aria-pressed": String((st.view || "table") === k || (regViews.length === 1)), onclick: () => { if (st.view !== k) { st.view = k; st.measPick = null; render(); } } }, [h("span", { html: VIEWI[k][1] }), h("span", { text: VIEWI[k][0] })])));
