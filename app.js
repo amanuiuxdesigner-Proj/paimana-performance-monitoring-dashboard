@@ -688,7 +688,7 @@
       const lgroups = lay ? lay.groups || [lay] : [];
       const grpBox = document.getElementById("taGroups");
       const mountGroup = (gi) => {
-        window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: groups[gi] ? groups[gi].sets : [], viewSet: groups[gi] ? groups[gi].viewSet : null, source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: views, accent: (sectorTheme(s.slug) || {}).ac, live: lgroups[gi], note: notesOf(k), noteIcon: icon("note") });
+        window.PMChart.mount(chartRoot, { polarity: polarity(k.name), kpi: k, sets: groups[gi] ? groups[gi].sets : [], viewSet: groups[gi] ? groups[gi].viewSet : null, source: k.source + (k.period ? " – " + k.period : ""), statsRoot: kfStats, viewsRoot: null, /* tabs share the toolbar row with the filters */ accent: (sectorTheme(s.slug) || {}).ac, live: lgroups[gi], note: notesOf(k), noteIcon: icon("note") });
         placeSourceNotes(chartRoot, k);
         grpBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.g === gi)));
       };

@@ -775,3 +775,9 @@ main[data-sec] .ind-list { border-top: 3px solid var(--sec); }
 .ta__views { margin: 6px 0 12px; display: flex; }
 .ta__views:empty { display: none; }
 @media (max-width: 600px) { .ta__head .ta__groups { justify-content: flex-start; width: 100%; } }
+
+/* Line / Bar / Table tabs and the filters share one row: tabs on the left, filters on the right */
+.ta .pmc-bar { justify-content: space-between; align-items: flex-end; }
+.ta .pmc-bar .pmc-seg button[aria-pressed="true"] { background: var(--sec, var(--brand)); color: #fff; box-shadow: 0 2px 6px rgba(15,23,42,.18); }
+.ta .pmc-filters { margin-left: auto; justify-content: flex-end; }
+@media (max-width: 600px) { .ta .pmc-filters { margin-left: 0; justify-content: flex-start; width: 100%; } }
