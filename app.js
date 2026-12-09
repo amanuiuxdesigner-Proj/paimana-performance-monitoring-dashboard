@@ -447,10 +447,8 @@
           <section class="panel ind-page" aria-live="polite">
             <header class="ind-hero" id="detail" tabindex="-1"></header>
             <div class="ind-info" id="aboutInd"></div>
-            <section class="sub-panel kf kf--solo" aria-labelledby="kfTitle">
-              <h3 class="sub-panel__h" id="kfTitle">${icon("bars")} Key Figures</h3>
-              <div class="kf__grid"><div class="kf__head" id="kfHead"></div><div class="kf__stats" id="kfStats" hidden><!-- summary tiles hidden for now: remove "hidden" and the kf--solo line below to restore --></div></div>
-            </section>
+            <!-- Key Figures panel moved into the indicator header (under the title); summary tiles stay hidden -->
+            <section class="kf kf--solo" hidden><div class="kf__stats" id="kfStats" hidden></div></section>
             <section class="sub-panel ta" aria-labelledby="taTitle">
               <div class="ta__head"><h3 class="sub-panel__h" id="taTitle">${icon("line")} Trend Analysis</h3><div class="ta__views" id="taViews"></div></div>
               <div class="ta__groups" id="taGroups" role="group" aria-label="Breakdown" hidden></div>
@@ -649,6 +647,7 @@
         <span class="chip chip--dim" hidden style="color:var(${dim.c});background:var(${dim.c}-bg)">${icon(dim.icon)}${esc(k._dimName)}</span>
         <h2 class="ind-hero__title">${esc(k.name)}</h2>
         ${k.period ? `<span class="chip chip--period" hidden>${icon("calendar")}${esc(k.period)}</span>` : ""}
+        <div class="kf__head ind-hero__kf" id="kfHead" aria-label="Key figure"></div>
       </div>
       <div class="ind-hero__art" aria-hidden="true">${window.PM_HERO_ART ? window.PM_HERO_ART(s.slug, sectorTheme(s.slug)) : ""}</div>`;
 
