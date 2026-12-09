@@ -374,11 +374,12 @@
 
     if (!sameShell) {
       state.sector = sector; state.cat = cat; state.dim = kpi._dim.key; state.q = ""; state.kpi = kpi;
+      state.open = new Set([state.dim]);
       buildShell(sector, cat);
     }
     state.kpi = kpi;
-    // The list shows one dimension at a time: follow the indicator's dimension (deep links, search).
-    if (kpi._dim.key !== state.dim) { state.dim = kpi._dim.key; syncDimButtons(); renderList(); }
+    // The sidebar follows the indicator's dimension (deep links, search): open its section.
+    if (kpi._dim.key !== state.dim || !state.open.has(kpi._dim.key)) { state.dim = kpi._dim.key; state.open = new Set([state.dim]); renderList(); }
     markCurrent();
     renderDetail();
     renderAbout();
@@ -396,11 +397,8 @@
     // dimension buttons (merged by dimension key in case of duplicates)
     const dimCounts = {};
     cat.dimensions.forEach((d) => { const k = dimOf(d.name).key; dimCounts[k] = (dimCounts[k] || 0) + d.kpis.length; });
-    // "All indicators" tab removed for now: one dimension is always selected.
-    const dimBtns =
-      DIMS.filter((d) => dimCounts[d.key])
-        .map((d) => `<button class="dim-btn" type="button" data-dim="${d.key}" aria-pressed="${d.key === state.dim}" style="${dimStyle(d)}" title="${esc(d.desc)}"><span class="dim-btn__icon">${icon(d.icon)}</span><span><strong>${d.label}</strong><small>${dimCounts[d.key]} metric${dimCounts[d.key] > 1 ? "s" : ""}</small></span></button>`)
-        .join("");
+    // Dimensions now live in the sidebar as expandable sections (Access, Utilization, …) in this order.
+    state.dimOrder = DIMS.filter((d) => dimCounts[d.key]).map((d) => d.key);
 
     const catSwitch =
       sector.categories.length > 1
@@ -423,8 +421,6 @@
           </div>
           <div class="dash-head__right">${catSwitch}</div>
         </div>
-
-        <div class="dims" role="group" aria-label="Filter indicators by dimension">${dimBtns}</div>
 
         <!-- Key indicators strip hidden for now: remove the "hidden" attribute to bring it back -->
         <section class="panel highlights" aria-labelledby="hlTitle" hidden>
@@ -479,7 +475,6 @@
       .join("");
 
     // events
-    main.querySelectorAll(".dim-btn").forEach((b) => b.addEventListener("click", () => selectDim(b.dataset.dim)));
     main.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { location.hash = `#/sector/${sector.slug}/${b.dataset.cat}`; }));
     main.querySelectorAll(".hl").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.kpi)));
     const filter = document.getElementById("indFilter");
@@ -494,34 +489,67 @@
     location.hash = `#/sector/${state.sector.slug}/${state.cat.slug}/${slug}`;
   }
 
-  function syncDimButtons() {
-    main.querySelectorAll(".dim-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dim === state.dim)));
+  // Indicators of one dimension (merged across the category's dimension blocks), optionally filtered by text.
+  function dimKpis(key, q) {
+    return kpisOfCat(state.cat).filter((k) => k._dim.key === key && (!q || k.name.toLowerCase().includes(q)));
   }
-
   function visibleDims() {
-    return state.cat.dimensions
-      .map((d) => ({ d, dim: dimOf(d.name), kpis: d.kpis.filter((k) => k._dim.key === state.dim && (!state.q || k.name.toLowerCase().includes(state.q))) }))
-      .filter((g) => g.kpis.length);
+    const kpis = dimKpis(state.dim, state.q);
+    return kpis.length ? [{ dim: DIMS.find((d) => d.key === state.dim) || kpis[0]._dim, kpis }] : [];
   }
 
+  // Sidebar: one expandable section per dimension (accordion); its indicators are a plain list.
   function renderList() {
-    const groups = visibleDims();
-    const n = groups.reduce((a, g) => a + g.kpis.length, 0);
-    document.getElementById("listCount").textContent = n;
-    document.getElementById("indBody").innerHTML = groups.length
-      ? groups
-          .map(
-            (g) => `<div class="ind-group" style="${dimStyle(g.dim)}" role="group" aria-label="${esc(g.d.name)}">
-              <p class="ind-group__title">${esc(g.d.name)}</p>
-              ${g.kpis.map((k) => `<button type="button" class="ind" data-kpi="${k.slug}"><span class="ind__icon">${icon(g.dim.icon)}</span><span>${esc(k.name)}</span></button>`).join("")}
-            </div>`
-          )
-          .join("")
-      : `<p class="ind-empty">No indicators match this filter.</p>`;
-    document.getElementById("indBody").querySelectorAll(".ind").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.kpi)));
+    const q = state.q;
+    const groups = (state.dimOrder || []).map((key) => ({ dim: DIMS.find((d) => d.key === key), kpis: dimKpis(key, q) })).filter((g) => g.dim && (!q || g.kpis.length));
+    const total = groups.reduce((a, g) => a + g.kpis.length, 0);
+    document.getElementById("listCount").textContent = total;
+    const body = document.getElementById("indBody");
+    body.innerHTML = groups.length
+      ? groups.map((g) => {
+          const key = g.dim.key;
+          const open = q ? true : state.open.has(key); // while filtering, every matching section is shown
+          const here = state.kpi && state.kpi._dim.key === key;
+          return `<section class="acc${open ? " is-open" : ""}${here ? " has-current" : ""}" style="${dimStyle(g.dim)}">
+              <h3 class="acc__h">
+                <button type="button" class="acc__btn" id="acc-b-${key}" data-acc="${key}" aria-expanded="${open}" aria-controls="acc-p-${key}">
+                  <span class="acc__icon" aria-hidden="true">${icon(g.dim.icon)}</span>
+                  <span class="acc__label">${esc(g.dim.label)}</span>
+                  <span class="acc__count" aria-label="${g.kpis.length} indicator${g.kpis.length === 1 ? "" : "s"}">${g.kpis.length}</span>
+                  <span class="acc__chev" aria-hidden="true">${icon("chevR")}</span>
+                </button>
+              </h3>
+              <div class="acc__panel" id="acc-p-${key}" role="region" aria-labelledby="acc-b-${key}"${open ? "" : " hidden"}>
+                <ul class="acc__list">${g.kpis.map((k) => `<li><button type="button" class="ind" data-kpi="${k.slug}">${esc(k.name)}</button></li>`).join("")}</ul>
+              </div>
+            </section>`;
+        }).join("")
+      : `<p class="ind-empty">No indicators match “${esc(q)}”.</p>`;
+    body.querySelectorAll(".ind").forEach((b) => b.addEventListener("click", () => goKpi(b.dataset.kpi)));
+    const heads = [...body.querySelectorAll(".acc__btn")];
+    heads.forEach((b, i) => {
+      // one section open at a time; opening a section only reveals its list (it doesn't change the page)
+      b.addEventListener("click", () => {
+        const key = b.dataset.acc;
+        if (state.q) return;
+        state.open = state.open.has(key) ? new Set() : new Set([key]);
+        renderList();
+        const again = document.getElementById(`acc-b-${key}`);
+        if (again) again.focus();
+      });
+      // WAI-ARIA accordion keys: ↑ / ↓ move between section headers, Home / End jump to the first / last
+      b.addEventListener("keydown", (e) => {
+        const to = e.key === "ArrowDown" ? heads[(i + 1) % heads.length] : e.key === "ArrowUp" ? heads[(i - 1 + heads.length) % heads.length] : e.key === "Home" ? heads[0] : e.key === "End" ? heads[heads.length - 1] : null;
+        if (to) { e.preventDefault(); to.focus(); }
+      });
+    });
 
+    // mobile picker: every indicator, grouped by dimension
     const sel = document.getElementById("indSelect");
-    sel.innerHTML = groups.map((g) => `<optgroup label="${esc(g.d.name)}">${g.kpis.map((k) => `<option value="${k.slug}">${esc(k.name)}</option>`).join("")}</optgroup>`).join("");
+    sel.innerHTML = (state.dimOrder || []).map((key) => {
+      const d = DIMS.find((x) => x.key === key);
+      return `<optgroup label="${esc(d.label)}">${dimKpis(key, "").map((k) => `<option value="${k.slug}">${esc(k.name)}</option>`).join("")}</optgroup>`;
+    }).join("");
     markCurrent();
     renderNav();
   }
@@ -529,11 +557,11 @@
   // Switch dimension tab and open its first indicator.
   function selectDim(key) {
     if (!key || key === state.dim) return;
-    state.dim = key; state.q = "";
+    state.dim = key; state.q = ""; state.open = new Set([key]);
     const filter = document.getElementById("indFilter");
     if (filter) filter.value = "";
-    syncDimButtons(); renderList();
-    const first = visibleDims().flatMap((g) => g.kpis)[0];
+    renderList();
+    const first = dimKpis(key, "")[0];
     if (first) goKpi(first.slug);
   }
 
@@ -541,7 +569,7 @@
   // in the indicator panel footer (desktop) and below the chart (mobile).
   function renderNav() {
     if (!state.kpi) return;
-    const order = [...main.querySelectorAll(".dim-btn")].map((b) => b.dataset.dim);
+    const order = state.dimOrder || [];
     const i = order.indexOf(state.dim);
     const label = (key) => (DIMS.find((d) => d.key === key) || {}).label || key;
     const prev = i > 0 ? order[i - 1] : null;
@@ -566,6 +594,7 @@
 
   function markCurrent() {
     if (!state.kpi) return;
+    main.querySelectorAll(".acc").forEach((a) => a.classList.toggle("has-current", (a.querySelector("[data-acc]") || {}).dataset?.acc === state.kpi._dim.key));
     main.querySelectorAll("[data-kpi]").forEach((el) => {
       const on = el.dataset.kpi === state.kpi.slug;
       el.setAttribute("aria-current", on ? "true" : "false");

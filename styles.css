@@ -681,3 +681,34 @@ main[data-sec] .ind-list { border-top: 3px solid var(--sec); }
 .ta__groups button { font: inherit; font-size: .8125rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); cursor: pointer; }
 .ta__groups button:hover { border-color: var(--sec, var(--brand)); }
 .ta__groups button[aria-pressed="true"] { background: var(--sec-bg, var(--brand-50)); border-color: var(--sec, var(--brand)); color: var(--sec-deep, var(--ink-strong)); box-shadow: inset 0 0 0 1px var(--sec, var(--brand)); }
+
+/* ---------- Sidebar accordion: dimensions (Access, Utilization, …) with their indicators ---------- */
+.ind-list__body { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.acc { border-radius: 12px; }
+.acc.is-open { background: var(--dbg, var(--bg)); }
+.acc__h { margin: 0; font-size: inherit; }
+.acc__btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 10px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; text-align: left; color: var(--ink-strong); font: inherit; min-height: 48px; }
+.acc__btn:hover { background: var(--dbg, var(--bg)); }
+.acc__btn:focus-visible { outline: 2px solid var(--dc, var(--brand)); outline-offset: -2px; }
+.acc__icon { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #fff; color: var(--dc, var(--ink)); box-shadow: inset 0 0 0 1px var(--line); }
+.acc.is-open .acc__icon { background: var(--dc, var(--brand)); color: #fff; box-shadow: none; }
+.acc__icon .ic { width: 16px; height: 16px; }
+.acc__label { flex: 1; min-width: 0; font-weight: 600; font-size: .9375rem; }
+.acc__count { flex: none; min-width: 24px; padding: 1px 8px; border-radius: 999px; background: var(--flat-bg); color: var(--muted); font-size: .75rem; font-weight: 600; text-align: center; }
+.acc.is-open .acc__count { background: #fff; color: var(--dc, var(--ink)); }
+.acc__chev { flex: none; display: grid; place-items: center; color: var(--muted); transition: transform .2s ease; }
+.acc__chev .ic { width: 16px; height: 16px; }
+.acc.is-open .acc__chev { transform: rotate(90deg); color: var(--dc, var(--ink)); }
+/* collapsed section that holds the current indicator: small marker so the reader knows where they are */
+.acc.has-current:not(.is-open) .acc__label::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dc, var(--brand)); margin-left: 8px; vertical-align: middle; }
+.acc__panel[hidden] { display: none; }
+.acc__list { list-style: none; margin: 0; padding: 0 8px 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+.acc__list .ind { display: block; width: 100%; padding: 9px 12px 9px 32px; position: relative; border-radius: 9px; font-size: .875rem; line-height: 1.4; color: var(--text); background: transparent; }
+.acc__list .ind::before { content: ""; position: absolute; left: 16px; top: 0; bottom: 0; width: 1px; background: var(--line-strong); opacity: .6; }
+.acc__list .ind:hover { background: rgba(255,255,255,.7); color: var(--ink-strong); }
+.acc__list .ind[aria-current="true"] { background: #fff; color: var(--ink-strong); font-weight: 600; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+.acc__list .ind[aria-current="true"]::before { left: 14px; width: 4px; top: 8px; bottom: 8px; border-radius: 2px; background: var(--dc, var(--brand)); opacity: 1; }
+.acc__list .ind:focus-visible { outline: 2px solid var(--dc, var(--brand)); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .acc__chev { transition: none; } }
+.hc .acc__btn, .hc .acc__list .ind { color: #0f172a; }
+.hc .acc.is-open { outline: 1px solid #0f172a; }
