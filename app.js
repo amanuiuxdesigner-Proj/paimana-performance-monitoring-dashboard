@@ -391,7 +391,8 @@
   function setHeaderTitle(text, slug) {
     const t = document.getElementById("headerTitle");
     if (!t) return;
-    t.innerHTML = text ? `<h1>${esc(text)}</h1>` : "";
+    // a clear way back to the homepage (all sectors), next to the dashboard title
+    t.innerHTML = text ? `<a class="brand-bar__home" href="#/" aria-label="Back to home: all sectors">${icon("chevL")}${icon("home")}<span>Home</span></a><h1>${esc(text)}</h1>` : "";
     t.hidden = !text;
     t.setAttribute("style", text ? secStyle(slug) : "");
   }
