@@ -314,7 +314,7 @@
           <div class="search" role="search">
             <label for="globalSearch" class="sr-only">Search all indicators</label>
             <div class="search__field">${icon("search")}
-              <input id="globalSearch" type="search" autocomplete="off" placeholder="Search ${total} indicators — e.g. installed capacity, passengers, toll" role="combobox" aria-expanded="false" aria-controls="globalResults" aria-autocomplete="list" />
+              <input id="globalSearch" type="search" autocomplete="off" placeholder="Search indicators — e.g. installed capacity, passengers, toll" role="combobox" aria-expanded="false" aria-controls="globalResults" aria-autocomplete="list" />
               <kbd aria-hidden="true">/</kbd>
             </div>
             <div class="search__results" id="globalResults" role="listbox" aria-label="Matching indicators" hidden></div>
