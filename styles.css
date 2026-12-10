@@ -808,3 +808,10 @@ main[data-sec] .ind-list { border-top: 3px solid var(--sec); }
 .hcrumb li[aria-current] { min-width: 0; }
 .brand-bar__title .hcrumb h1 { min-width: 0; }
 @media (max-width: 600px) { .brand-bar__title:not([hidden]) { justify-content: flex-start; } .hcrumb a { font-size: .875rem; } }
+
+/* Live metric icon before the indicator title; figure cards carry no icon */
+.ind-hero__title { display: flex; align-items: center; gap: 12px; }
+.kpi-icon { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--sec-bg, var(--brand-50)); color: var(--sec, var(--brand)); border: 1px solid var(--sec-mid, var(--line)); }
+.kpi-icon svg { width: 24px; height: 24px; }
+.kf-hero__icon, .value-block__icon { display: none; }
+@media (max-width: 600px) { .kpi-icon { width: 36px; height: 36px; border-radius: 10px; } .kpi-icon svg { width: 20px; height: 20px; } }

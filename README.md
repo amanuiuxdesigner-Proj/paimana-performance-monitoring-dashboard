@@ -20,6 +20,7 @@ Open http://localhost:5173. Open it through this server, not by double-clicking 
 | `data.js` | Snapshot of `api.paimana-perf.mospi.gov.in/api/dashboard/<sector>` for all 6 sectors (159 indicators) |
 | `charts.js` | Chart and table engine written in plain JS and SVG (no library) |
 | `series/<sector>/<category>--<indicator>.json` | The data behind each indicator (every page group, with its filter fields), loaded only when that indicator is opened |
+| `kpi-icons.js`, `assets/kpi-icons/*.svg` | Each indicator's metric icon, as on the live dashboard cards (icon names from the live CMS; SVGs from the open-source react-icons sets the live site uses) |
 | `layout.js` | Page groups, tabs (Table / Line / Bar), opening view and filters of each live report |
 | `tools/` | Scripts that refresh `series/` from the published Power BI reports |
 

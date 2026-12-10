@@ -62,6 +62,13 @@
     const t = (SECTOR_META[slug] || {}).theme;
     return t ? { bg: t[0], mid: t[1], ac: t[2], deep: shade(t[2]) } : null;
   }
+  // the live dashboard card's metric icon for an indicator (kpi-icons.js), shown before its title
+  function kpiIcon(sec, slug) {
+    const L = window.PM_KPI_ICONS;
+    const name = L && L.kpi[sec] && L.kpi[sec][slug];
+    const svg = name && L.svg[name];
+    return svg ? `<span class="kpi-icon" aria-hidden="true">${svg}</span>` : "";
+  }
   function secStyle(slug) {
     const t = sectorTheme(slug);
     return t ? `--sec:${t.ac};--sec-bg:${t.bg};--sec-mid:${t.mid};--sec-deep:${t.deep}` : "";
@@ -652,7 +659,6 @@
     let valueHTML = "";
     if (pv.mode === "single") {
       valueHTML = `<div class="value-block" style="${dimStyle(dim)}">
-        <span class="value-block__icon">${icon(dim.icon)}</span>
         <div>
           <div class="value-block__num tnum">${esc(pv.num)}</div>
           <div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}${pv.label ? `<span>${esc(pv.label)}</span>` : ""}</div>
@@ -663,12 +669,10 @@
         .join("")}</div>${pv.changes.length && !pv.parts.some((p) => p.change) ? `<div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}</div>` : ""}`;
     } else if (pv.mode === "raw") {
       valueHTML = `<div class="value-block" style="${dimStyle(dim)}">
-        <span class="value-block__icon">${icon(dim.icon)}</span>
         <div><div class="value-block__raw">${esc(pv.text)}</div>
         <div class="value-block__meta">${pv.changes.map((t) => trendHTML(t)).join("")}</div></div></div>`;
     } else {
       valueHTML = `<div class="value-block" style="${dimStyle(dim)}">
-        <span class="value-block__icon">${icon("chart")}</span>
         <div><div class="value-block__raw">Detailed breakdown available in the visual below</div>
         <div class="value-block__meta"><span>This indicator is reported as a table or distribution rather than a single headline figure.</span></div></div></div>`;
     }
@@ -677,7 +681,7 @@
     det.innerHTML = `
       <div class="ind-hero__text">
         <span class="chip chip--dim" hidden style="color:var(${dim.c});background:var(${dim.c}-bg)">${icon(dim.icon)}${esc(k._dimName)}</span>
-        <h2 class="ind-hero__title">${esc(k.name)}</h2>
+        <h2 class="ind-hero__title">${kpiIcon(s.slug, k.slug)}<span>${esc(k.name)}</span></h2>
         ${k.period ? `<span class="chip chip--period" hidden>${icon("calendar")}${esc(k.period)}</span>` : ""}
         <div class="kf__head ind-hero__kf" id="kfHead" aria-label="Key figure"></div>
       </div>
@@ -692,13 +696,11 @@
       // Number on one line (scales with the card); the unit sits on its own line so long units never overflow.
       const pctUnit = unit === "%";
       kfHead.innerHTML = `<div class="kf-hero" style="${dimStyle(dim)}">
-        <span class="kf-hero__icon">${icon(dim.icon)}</span>
         <div class="kf-hero__body"><div class="kf-hero__num tnum" title="${esc(pv.num)}${pctUnit ? "%" : unit ? " " + esc(unit) : ""}">${esc(pv.num)}${pctUnit ? "%" : ""}</div>
         ${unit && !pctUnit ? `<div class="kf-hero__unit">${esc(unit)}</div>` : ""}
         ${heroMeta}</div></div>`;
     } else if (pv.mode === "raw") {
       kfHead.innerHTML = `<div class="kf-hero" style="${dimStyle(dim)}">
-        <span class="kf-hero__icon">${icon(dim.icon)}</span>
         <div class="kf-hero__body"><div class="kf-hero__raw">${esc(pv.text)}</div>${heroMeta}</div></div>`;
     } else {
       kfHead.innerHTML = valueHTML;
