@@ -392,7 +392,12 @@
     const t = document.getElementById("headerTitle");
     if (!t) return;
     // a clear way back to the homepage (all sectors), next to the dashboard title
-    t.innerHTML = text ? `<a class="brand-bar__home" href="#/" aria-label="Back to home: all sectors">${icon("chevL")}${icon("home")}<span>Home</span></a><h1>${esc(text)}</h1>` : "";
+    // breadcrumb trail back to the homepage: Home › <Sector> Dashboard
+    t.innerHTML = text ? `<nav class="hcrumb" aria-label="Breadcrumb"><ol>
+        <li><a href="#/">${icon("home")}<span>Home</span></a></li>
+        <li aria-hidden="true" class="hcrumb__sep">${icon("chevR")}</li>
+        <li aria-current="page"><h1>${esc(text)}</h1></li>
+      </ol></nav>` : "";
     t.hidden = !text;
     t.setAttribute("style", text ? secStyle(slug) : "");
   }

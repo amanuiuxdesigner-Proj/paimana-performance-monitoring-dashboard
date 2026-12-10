@@ -794,11 +794,17 @@ main[data-sec] .ind-list { border-top: 3px solid var(--sec); }
 .acc__list--scroll::-webkit-scrollbar-thumb { background: var(--dc, var(--line-strong)); border-radius: 3px; opacity: .6; }
 .acc__list--scroll:focus { outline: none; }
 
-/* Home button beside the dashboard title in the header */
-.brand-bar__title:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.brand-bar__home { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px 7px 8px; border-radius: 999px; border: 1px solid var(--sec-mid, var(--line-strong)); background: var(--sec-bg, #fff); color: var(--sec-deep, var(--ink)); font-weight: 600; font-size: .875rem; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
-.brand-bar__home .ic { width: 16px; height: 16px; }
-.brand-bar__home:hover { background: var(--sec, var(--brand)); border-color: var(--sec, var(--brand)); color: #fff; }
-.brand-bar__home:focus-visible { outline: 3px solid var(--sec, var(--brand)); outline-offset: 2px; }
-@media (max-width: 600px) { .brand-bar__title:not([hidden]) { justify-content: flex-start; } .brand-bar__home span { display: none; } .brand-bar__home { padding: 7px 10px; } }
-.brand-bar__title:not([hidden]) h1 { min-width: 0; }
+/* Breadcrumb in the header: Home › Sector Dashboard */
+.brand-bar__title:not([hidden]) { display: flex; justify-content: center; min-width: 0; }
+.hcrumb { min-width: 0; }
+.hcrumb ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hcrumb li { display: flex; align-items: center; min-width: 0; }
+.hcrumb a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; font-size: 1rem; text-decoration: none; border-radius: 6px; padding: 4px 6px; margin: -4px -6px; white-space: nowrap; }
+.hcrumb a .ic { width: 18px; height: 18px; }
+.hcrumb a:hover { color: var(--sec-deep, var(--brand-700)); text-decoration: underline; text-underline-offset: 3px; }
+.hcrumb a:focus-visible { outline: 3px solid var(--sec, var(--brand)); outline-offset: 2px; }
+.hcrumb__sep { color: var(--subtle); }
+.hcrumb__sep .ic { width: 16px; height: 16px; }
+.hcrumb li[aria-current] { min-width: 0; }
+.brand-bar__title .hcrumb h1 { min-width: 0; }
+@media (max-width: 600px) { .brand-bar__title:not([hidden]) { justify-content: flex-start; } .hcrumb a { font-size: .875rem; } }
