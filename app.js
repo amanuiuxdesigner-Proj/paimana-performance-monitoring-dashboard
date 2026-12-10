@@ -50,7 +50,7 @@
   const SECTOR_META = {
     // theme: light tint / mid tone / accent (accent passes WCAG AA as text on white)
     "road-transport-highways": { icon: "truck", short: "Roads & Highways", theme: ["#EAF6E4", "#BFE3B0", "#2F7A22"] }, // highway green
-    railways: { icon: "train", short: "Railways", theme: ["#FCE9EC", "#F3BCC6", "#B23A4E"] }, // heritage rose / maroon
+    railways: { icon: "train", short: "Railways", theme: ["#FFF1E6", "#FDCDAA", "#C2410C"] }, // railway orange
     "civil-aviation": { icon: "plane", short: "Civil Aviation", theme: ["#E5F3FD", "#B3DAF5", "#1873B5"] }, // sky blue
     "ports-shipping-waterways": { icon: "ship", short: "Ports & Shipping", theme: ["#E0F5F5", "#A9E0DF", "#0B7676"] }, // sea teal
     power: { icon: "zap", short: "Power", theme: ["#FFF5D6", "#F7DD8C", "#9A6412"] }, // energy amber
