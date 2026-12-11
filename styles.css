@@ -438,6 +438,7 @@ button { font: inherit; color: inherit; }
 
 /* Footer */
 .site-footer { background: #fff; border-top: 1px solid var(--line); margin-top: 24px; }
+.site-footer[hidden] { display: none; }
 .site-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 32px; padding-top: 36px; padding-bottom: 28px; }
 .site-footer__h { font-size: 1rem; margin: 16px 0 8px; }
 .site-footer__grid > div:not(:first-child) .site-footer__h { margin-top: 0; }

@@ -807,11 +807,13 @@
   }
 
   /* ------------------------------------------------------------- router */
+  const siteFooter = document.querySelector(".site-footer");
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     if (parts[0] === "sector") {
       const s = sectorBySlug(parts[1]);
       if (s) {
+        siteFooter.hidden = true; // footer is shown on the home page only
         const wasOther = state.sector !== s;
         renderDashboard(s, parts[2], parts[3]);
         if (!wasOther && window.innerWidth <= 860) document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -820,6 +822,7 @@
       }
     }
     state.sector = null; state.cat = null;
+    siteFooter.hidden = false;
     renderHome();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
